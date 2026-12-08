@@ -41,7 +41,8 @@ function handleBlur(e: InputNumberBlurEvent) {
 }
 
 function handleInput(_: any) {
-  if (typeof _.value === 'number' || _.value === null)
+  // OpenVue >= 1.1.1 emits exact decimal strings for values beyond Number.MAX_SAFE_INTEGER
+  if (typeof _.value === 'number' || typeof _.value === 'string' || _.value === null)
     props.context?.node.input(_.value)
 }
 
