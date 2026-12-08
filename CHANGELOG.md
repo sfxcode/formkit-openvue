@@ -1,4 +1,20 @@
 
+## v1.0.2
+
+[compare changes](https://github.com/sfxcode/formkit-openvue/compare/v1.0.1...v1.0.2)
+
+### 🩹 Fixes
+
+- **input-number:** Forward large values as strings ([86dbd42](https://github.com/sfxcode/formkit-openvue/commit/86dbd42))
+
+### ✅ Tests
+
+- **inputs:** Cover input-number and slider wrappers ([385dcf9](https://github.com/sfxcode/formkit-openvue/commit/385dcf9))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.0.1
 
 [compare changes](https://github.com/sfxcode/formkit-openvue/compare/v0.9.1...v1.0.1)
