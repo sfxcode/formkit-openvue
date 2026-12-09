@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { reset } from '@formkit/core'
 import { FormKitDataEdit, useFormKitSchema } from 'my-library'
 import { useMessages } from '../../composables/messages'
 
@@ -96,7 +97,12 @@ const data = ref({
   text: 'Lorem Ipsum',
 })
 
-const { showSuccessMessage } = useMessages()
+const { showSuccessMessage, showInfoMessage } = useMessages()
+function cancelHandler() {
+  reset('FormKitDataEditId')
+  showInfoMessage('Form cancelled', 'Your changes were discarded')
+}
+
 async function submitHandler(data: any) {
   showSuccessMessage(`Form Submitted ${data?.email}`, 'Form submitted successfully')
 }
@@ -129,7 +135,7 @@ async function submitHandler(data: any) {
       :submit-label="t('save')"
       @data-saved="submitHandler"
       @on-reset="() => { console.log('Form Reset') }"
-      @on-cancel="() => { console.log('Form Cancelled') }"
+      @on-cancel="cancelHandler"
     />
   </OpenVueData>
 </template>
