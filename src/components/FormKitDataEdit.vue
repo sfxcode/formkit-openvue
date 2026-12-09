@@ -63,6 +63,26 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  showCancel: {
+    type: Boolean,
+    default: false,
+  },
+  cancelSeverity: {
+    type: String,
+    default: 'secondary',
+  },
+  cancelLabel: {
+    type: String,
+    default: 'Cancel',
+  },
+  cancelClass: {
+    type: String,
+    default: '',
+  },
+  cancelIcon: {
+    type: String,
+    default: '',
+  },
   debugData: {
     type: Boolean,
     default: false,
@@ -72,7 +92,7 @@ const props = defineProps({
     default: false,
   },
 })
-const emit = defineEmits(['dataSaved', 'onReset'])
+const emit = defineEmits(['dataSaved', 'onReset', 'onCancel'])
 
 const formData = defineModel<any>()
 
@@ -101,6 +121,10 @@ function handleReset() {
   resetForm(props.id)
   emit('onReset')
 }
+
+function handleCancel() {
+  emit('onCancel')
+}
 </script>
 
 <template>
@@ -127,6 +151,7 @@ function handleReset() {
       <slot name="submit">
         <Button :icon="submitIcon" type="submit" :label="submitLabel" :class="submitClass" :severity="submitSeverity" @submit="handleSave" />
         <Button v-if="showReset" type="reset" :icon="resetIcon" :label="resetLabel" :class="resetClass" :severity="resetSeverity" @click="handleReset" />
+        <Button v-if="showCancel" type="button" :icon="cancelIcon" :label="cancelLabel" :class="cancelClass" :severity="cancelSeverity" @click="handleCancel" />
       </slot>
     </template>
   </FormKit>

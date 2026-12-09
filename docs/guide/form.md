@@ -30,6 +30,7 @@ Use properties **:debug-schema="true"** and / or **:debug-data="true"** for debu
 | :debug-schema | Boolean   | Display the schema                                      |
 | :debug-data   | Boolean   | Display the data                                        |
 | :show-reset   | Boolean   | Display some Button for resetting data to initial state |
+| :show-cancel  | Boolean   | Display a Cancel button, emits `onCancel` (the data is not changed) |
 ### Style Properties
 
 | Property       | Type    | Description
@@ -44,6 +45,10 @@ Use properties **:debug-schema="true"** and / or **:debug-data="true"** for debu
 | resetSeverity  | String  | OpenVue Button severity                    |
 | resetLabel    | String  | Default: Reset                              |
 | resetIcon     | String  | OpenVue Button icon                        |
+| cancelClass    | String  | Add additional classes to the cancel button |
+| cancelSeverity | String  | OpenVue Button severity, Default: secondary |
+| cancelLabel    | String  | Default: Cancel                             |
+| cancelIcon     | String  | OpenVue Button icon                        |
 
 ### Example
 

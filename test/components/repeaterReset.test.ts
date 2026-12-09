@@ -1,6 +1,6 @@
 import { getNode, reset } from '@formkit/core'
 import { defaultConfig, plugin } from '@formkit/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick } from 'vue'
 import FormKitDataEdit from '../../src/components/FormKitDataEdit.vue'
 import { formRepeaterDefinition } from '../../src/definitions/repeater'
@@ -61,6 +61,35 @@ async function settle() {
 
 let wrapper: ReturnType<typeof mountEdit> | undefined
 afterEach(() => wrapper?.unmount())
+
+describe('cancel button', () => {
+  it('is hidden by default and emits onCancel when shown', async () => {
+    const onCancel = vi.fn()
+    wrapper = mountEdit({
+      id: 'cancel-hidden',
+      schema,
+      data: initial(),
+    })
+    await settle()
+    expect(wrapper.el.textContent).not.toContain('Cancel')
+    wrapper.unmount()
+
+    wrapper = mountEdit({
+      id: 'cancel-shown',
+      schema,
+      data: initial(),
+      showCancel: true,
+      onOnCancel: onCancel,
+    })
+    await settle()
+    const button = [
+      ...wrapper.el.querySelectorAll('button'),
+    ].find(b => b.textContent === 'Cancel')!
+    button.click()
+    expect(onCancel).toHaveBeenCalledOnce()
+    expect(getNode('cancel-shown')!.value).toMatchObject(initial())
+  })
+})
 
 describe('reset with a repeater', () => {
   it('formKitDataEdit Reset restores repeater row fields', async () => {

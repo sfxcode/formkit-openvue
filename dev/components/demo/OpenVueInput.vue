@@ -34,7 +34,7 @@ async function submitHandler() {
     <div class="demo-columns">
       <div>
         <div>
-          <FormKitDataEdit :data="formData" :schema="formSchema" debug-data @data-saved="submitHandler" />
+          <FormKitDataEdit :data="formData" :schema="formSchema" debug-data show-reset show-cancel @data-saved="submitHandler" />
         </div>
       </div>
       <div class="demo-editor">

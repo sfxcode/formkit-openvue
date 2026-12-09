@@ -62,7 +62,7 @@ const data = { name: 'Hey Some Value', name2: 'Another value !', name3: 42 }
   </h2>
   <h4>12 Column Grid used</h4>
   <div class="w-1/3">
-    <FormKitDataEdit :schema="schema" :data="data" :debug-schema="false" :debug-data="false" />
+    <FormKitDataEdit :schema="schema" :data="data" :debug-schema="false" :debug-data="false" show-reset show-cancel />
   </div>
   <h2 class="text-color-[var(--p-primary-color)]">
     Grid in Data View

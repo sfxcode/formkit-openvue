@@ -6,7 +6,8 @@ const { addElement } = useFormKitSchema()
 const { t } = useI18n()
 const horizontal = ref(false)
 const indentCheckboxes = ref(false)
-const showReset = ref(false)
+const showReset = ref(true)
+const showCancel = ref(true)
 
 const options = [
   { label: 'Every page load', value: 'refresh' },
@@ -106,6 +107,8 @@ async function submitHandler(data: any) {
     <div class="flex gap-2 mb-4">
       <div>Show Reset Button</div>
       <Checkbox v-model="showReset" binary />
+      <div>Show Cancel Button</div>
+      <Checkbox v-model="showCancel" binary />
       <div>Horizontal</div>
       <Checkbox v-model="horizontal" binary />
       <div v-if="horizontal">
@@ -121,9 +124,11 @@ async function submitHandler(data: any) {
       :form-class="(horizontal ? ' form-horizontal' : '') + (indentCheckboxes ? ' form-horizontal-checkbox-indent ' : '')"
       :schema="schema"
       :show-reset="showReset"
+      :show-cancel="showCancel"
       :submit-label="t('save')"
       @data-saved="submitHandler"
       @on-reset="() => { console.log('Form Reset') }"
+      @on-cancel="() => { console.log('Form Cancelled') }"
     />
   </OpenVueData>
 </template>
