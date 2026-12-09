@@ -92,6 +92,23 @@ describe('cancel button', () => {
   })
 })
 
+describe('action buttons', () => {
+  it('render cancel, reset, then the primary submit button last', async () => {
+    wrapper = mountEdit({
+      id: 'button-order',
+      schema,
+      data: initial(),
+      showReset: true,
+      showCancel: true,
+    })
+    await settle()
+    const labels = [
+      ...wrapper.el.querySelectorAll('.formkit-actions button'),
+    ].map(b => b.textContent)
+    expect(labels).toEqual(['Cancel', 'Reset', 'Save'])
+  })
+})
+
 describe('reset with a repeater', () => {
   it('formKitDataEdit Reset restores repeater row fields', async () => {
     wrapper = mountEdit({
