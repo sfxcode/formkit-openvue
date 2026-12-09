@@ -1,4 +1,58 @@
 
+## v1.1.0
+
+[compare changes](https://github.com/sfxcode/formkit-openvue/compare/v1.0.2...v1.1.0)
+
+### 🚀 Enhancements
+
+- **data-edit:** ⚠️  Default reset button severity to secondary ([649ce16](https://github.com/sfxcode/formkit-openvue/commit/649ce16))
+- **data-edit:** Add optional cancel button and show it in the samples ([6a60bc5](https://github.com/sfxcode/formkit-openvue/commit/6a60bc5))
+- **data-edit:** Add cancelVariant prop defaulting to text ([22b2acb](https://github.com/sfxcode/formkit-openvue/commit/22b2acb))
+- **data-edit:** Default cancelVariant to outlined ([51ad45c](https://github.com/sfxcode/formkit-openvue/commit/51ad45c))
+- **data-edit:** ⚠️  Render the submit button last in the actions row ([131527d](https://github.com/sfxcode/formkit-openvue/commit/131527d))
+- **data-edit:** ⚠️  Right-align the actions row by default ([2e73a5d](https://github.com/sfxcode/formkit-openvue/commit/2e73a5d))
+- **data-edit:** Add optional dirty badge ([6cdf3cc](https://github.com/sfxcode/formkit-openvue/commit/6cdf3cc))
+- **data-edit:** ⚠️  Show the reset button only while the form has changes ([e5c8320](https://github.com/sfxcode/formkit-openvue/commit/e5c8320))
+
+### 🩹 Fixes
+
+- **data-edit:** Restore repeater row values on reset ([a644d95](https://github.com/sfxcode/formkit-openvue/commit/a644d95))
+- **data-edit:** Ignore undefined keys when checking if the form is dirty ([cd4623c](https://github.com/sfxcode/formkit-openvue/commit/cd4623c))
+- **data-edit:** Make cancel revert the form to its last saved value ([7389e65](https://github.com/sfxcode/formkit-openvue/commit/7389e65))
+- **data-edit:** Compare with the settled value so the dirty check is stable ([58eada8](https://github.com/sfxcode/formkit-openvue/commit/58eada8))
+- **data-edit:** Use a unique default id and keep the slots entry out of the data ([85a5e89](https://github.com/sfxcode/formkit-openvue/commit/85a5e89))
+- **data-edit:** ⚠️  Edit a copy of the data prop instead of the parent's object ([f1bb175](https://github.com/sfxcode/formkit-openvue/commit/f1bb175))
+- **repeater:** Make the rows follow values pushed into the form ([cbd46bb](https://github.com/sfxcode/formkit-openvue/commit/cbd46bb))
+- **AppFooter:** Update version numbers in footer template ([e55f7a0](https://github.com/sfxcode/formkit-openvue/commit/e55f7a0))
+- **package:** Change release command to use minor versioning ([e6b485d](https://github.com/sfxcode/formkit-openvue/commit/e6b485d))
+
+### 📖 Documentation
+
+- Add CLAUDE.md project instructions ([0696ffe](https://github.com/sfxcode/formkit-openvue/commit/0696ffe))
+
+### 🏡 Chore
+
+- **dev:** Show the dirty badge in all FormKitDataEdit samples ([ce12db5](https://github.com/sfxcode/formkit-openvue/commit/ce12db5))
+- **dev:** Revert the data and show a toast on cancel in the edit sample ([7f0cfec](https://github.com/sfxcode/formkit-openvue/commit/7f0cfec))
+- **dev:** Revert the data and show a toast on cancel in all samples ([bd698ac](https://github.com/sfxcode/formkit-openvue/commit/bd698ac))
+- Ignore local codegraph index and mcp config ([5f56c1f](https://github.com/sfxcode/formkit-openvue/commit/5f56c1f))
+
+### ✅ Tests
+
+- **data-edit:** Use fresh fixtures and record the repeater value-push bug ([76c8812](https://github.com/sfxcode/formkit-openvue/commit/76c8812))
+
+#### ⚠️ Breaking Changes
+
+- **data-edit:** ⚠️  Default reset button severity to secondary ([649ce16](https://github.com/sfxcode/formkit-openvue/commit/649ce16))
+- **data-edit:** ⚠️  Render the submit button last in the actions row ([131527d](https://github.com/sfxcode/formkit-openvue/commit/131527d))
+- **data-edit:** ⚠️  Right-align the actions row by default ([2e73a5d](https://github.com/sfxcode/formkit-openvue/commit/2e73a5d))
+- **data-edit:** ⚠️  Show the reset button only while the form has changes ([e5c8320](https://github.com/sfxcode/formkit-openvue/commit/e5c8320))
+- **data-edit:** ⚠️  Edit a copy of the data prop instead of the parent's object ([f1bb175](https://github.com/sfxcode/formkit-openvue/commit/f1bb175))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.0.2
 
 [compare changes](https://github.com/sfxcode/formkit-openvue/compare/v1.0.1...v1.0.2)
