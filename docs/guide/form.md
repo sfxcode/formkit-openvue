@@ -27,6 +27,7 @@ Use properties **:debug-schema="true"** and / or **:debug-data="true"** for debu
 | v-model       | Object    | The data object to be edited with 2-Way-Binding         |
 | data          | Object    | The data object to be edited                            |
 | :schema       | Object    | The schema object to be used                            |
+| id            | String    | The FormKit id of the form, Default: unique per instance |
 | :debug-schema | Boolean   | Display the schema                                      |
 | :debug-data   | Boolean   | Display the data                                        |
 | :show-reset   | Boolean   | Display some Button for resetting data to the last saved (or initial) state |

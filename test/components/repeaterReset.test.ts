@@ -334,6 +334,73 @@ describe('data replaced by the parent', () => {
   })
 })
 
+describe('form ids and the data a form hands out', () => {
+  const flat = [
+    { $formkit: 'text', name: 'title' },
+  ]
+  const typeInto = async (el: HTMLElement, value: string) => {
+    const input = el.querySelector('input')!
+    input.value = value
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+  }
+
+  it('two forms without an id do not reset each other', async () => {
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const props = (title: string) => ({
+      schema: flat,
+      data: { title },
+      showCancel: true,
+      showDirtyBadge: true,
+    })
+    const app = createApp({
+      render: () => [
+        h('div', { class: 'first' }, h(FormKitDataEdit, props('one'))),
+        h('div', { class: 'second' }, h(FormKitDataEdit, props('two'))),
+      ],
+    })
+    app.use(plugin, config).component('Button', Button)
+    app.mount(el)
+    try {
+      const first = el.querySelector<HTMLElement>('.first')!
+      const second = el.querySelector<HTMLElement>('.second')!
+      await settle()
+      await typeInto(first, 'ONE-EDITED')
+      expect(first.querySelector('.formkit-dirty-badge')).not.toBeNull()
+      expect(second.querySelector('.formkit-dirty-badge')).toBeNull()
+      ;[
+        ...first.querySelectorAll('button'),
+      ].find(b => b.textContent === 'Cancel')!.click()
+      await settle()
+      expect(first.querySelector('input')!.value).toBe('one')
+      expect(second.querySelector('input')!.value).toBe('two')
+    }
+    finally {
+      app.unmount()
+      el.remove()
+    }
+  })
+
+  it('keeps the internal slots entry out of the saved data and the data object', async () => {
+    const data = reactive<Record<string, unknown>>({ title: 'T' })
+    const onDataSaved = vi.fn()
+    wrapper = mountEdit({
+      id: 'no-slots',
+      schema: flat,
+      data,
+      onDataSaved,
+    })
+    await settle()
+    await typeInto(wrapper.el, 'edited')
+    expect(data).not.toHaveProperty('slots')
+    wrapper.el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await settle()
+    expect(onDataSaved).toHaveBeenCalledOnce()
+    expect(onDataSaved.mock.calls[0]![0]).toEqual({ title: 'edited' })
+  })
+})
+
 describe('action buttons', () => {
   it('render cancel, reset, then the primary submit button last', async () => {
     wrapper = mountEdit({

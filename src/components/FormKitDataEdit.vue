@@ -3,7 +3,7 @@ import type { FormKitSchemaDefinition } from '@formkit/core'
 import type { PropType } from 'vue'
 import { getNode } from '@formkit/core'
 import { FormKit, FormKitMessages, FormKitSchema, useFormKitContextById } from '@formkit/vue'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import { clonePlain } from '../utils/clonePlain'
 import { isEqual } from '../utils/isEqual'
 import { resetForm } from '../utils/resetForm'
@@ -12,7 +12,7 @@ import FormKitDataDebug from './FormKitDataDebug.vue'
 const props = defineProps({
   id: {
     type: String,
-    default: 'formkit_form',
+    default: '',
   },
   data: {
     type: Object,
@@ -126,7 +126,10 @@ watch(() => props.schema, (newSchema) => {
   formSchema.value = newSchema
 }, { deep: true })
 
-const context = useFormKitContextById(props.id)
+// A default id per instance: forms that share an id would reset, compare and look each other up
+const formId = props.id || useId()
+
+const context = useFormKitContextById(formId)
 
 // FormKit adds an internal `slots` entry to a form's value; it is not user data
 function withoutSlots(value: any) {
@@ -145,7 +148,7 @@ const hasBaseline = ref(false)
 
 async function captureBaseline() {
   await nextTick()
-  await getNode(props.id)?.settled
+  await getNode(formId)?.settled
   baseline.value = clonePlain(withoutSlots(context.value?.value))
   hasBaseline.value = true
 }
@@ -164,6 +167,9 @@ watch(() => props.data, (newData) => {
 
 onMounted(captureBaseline)
 
+// FormKitSchema adds its own `slots` entry to the data it gets, so it gets a copy and the form data stays clean
+const schemaData = computed(() => ({ ...formData.value }))
+
 const isDirty = computed(() => {
   if (!hasBaseline.value || !context.value)
     return false
@@ -173,15 +179,15 @@ const isDirty = computed(() => {
 function handleSave() {
   baseline.value = clonePlain(withoutSlots(context.value?.value))
   hasBaseline.value = true
-  emit('dataSaved', formData.value)
+  emit('dataSaved', clonePlain(withoutSlots(formData.value)))
 }
 
 // Puts the form back to its baseline, see above.
 function revert() {
   if (hasBaseline.value)
-    resetForm(props.id, clonePlain(baseline.value))
+    resetForm(formId, clonePlain(baseline.value))
   else
-    resetForm(props.id)
+    resetForm(formId)
 }
 
 function handleReset() {
@@ -197,7 +203,7 @@ function handleCancel() {
 
 <template>
   <FormKit
-    :id="id"
+    :id="formId"
     v-model="formData"
     :actions-class="actionsClass"
     :form-class="`p-formkit-data-edit ${formClass}`"
@@ -205,7 +211,7 @@ function handleCancel() {
     @submit="handleSave"
   >
     <template #default>
-      <FormKitSchema v-if="formSchema" :schema="formSchema" :data="formData" />
+      <FormKitSchema v-if="formSchema" :schema="formSchema" :data="schemaData" />
       <slot />
       <FormKitDataDebug v-if="debugData" :data="formData" header="Debug Mode - Data" />
       <FormKitDataDebug v-if="debugSchema" :data="formSchema" header="Debug Mode - Schema" />
