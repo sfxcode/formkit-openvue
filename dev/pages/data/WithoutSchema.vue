@@ -19,7 +19,7 @@ async function submitHandler() {
 
 <template>
   <OpenVueData header="FormKitDataEdit without Schema Demo">
-    <FormKitDataEdit :data="data" :debug-data="true" show-reset show-cancel @data-saved="submitHandler">
+    <FormKitDataEdit :data="data" :debug-data="true" show-reset show-cancel show-dirty-badge @data-saved="submitHandler">
       <FormKit
         type="formInputText"
         name="name"

@@ -19,7 +19,7 @@ async function submitHandler() {
 
 <template>
   <OpenVueData header="Slot Demo">
-    <FormKitDataEdit :data="data" :debug-data="true" show-reset show-cancel @data-saved="submitHandler">
+    <FormKitDataEdit :data="data" :debug-data="true" show-reset show-cancel show-dirty-badge @data-saved="submitHandler">
       <FormKit
         type="formSelect"
         name="option"
