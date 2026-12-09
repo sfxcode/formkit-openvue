@@ -1,0 +1,97 @@
+import { getNode, reset } from '@formkit/core'
+import { defaultConfig, plugin } from '@formkit/vue'
+import { afterEach, describe, expect, it } from 'vitest'
+import { createApp, defineComponent, h, nextTick } from 'vue'
+import FormKitDataEdit from '../../src/components/FormKitDataEdit.vue'
+import { formRepeaterDefinition } from '../../src/definitions/repeater'
+
+const Button = defineComponent({
+  props: ['label'],
+  setup: (p, { attrs }) => () => h('button', attrs, p.label),
+})
+const config = defaultConfig({
+  inputs: { formRepeater: formRepeaterDefinition },
+})
+function mountEdit(props: Record<string, unknown>) {
+  const el = document.createElement('div')
+  document.body.appendChild(el)
+  const app = createApp({
+    render: () => h(FormKitDataEdit, props),
+  })
+  app.use(plugin, config).component('Button', Button)
+  app.mount(el)
+  return {
+    el,
+    unmount: () => {
+      app.unmount()
+      el.remove()
+    },
+  }
+}
+const schema = [
+  { $formkit: 'text', name: 'title' },
+  {
+    $formkit: 'formRepeater',
+    name: 'rows',
+    children: [
+      { $formkit: 'text', name: 'label' },
+    ],
+  },
+]
+function initial() {
+  return {
+    title: 'T',
+    rows: [
+      { label: 'first' },
+      { label: 'second' },
+    ],
+  }
+}
+const edited = {
+  title: 'changed',
+  rows: [
+    { label: 'edited' },
+  ],
+}
+async function settle() {
+  await nextTick()
+  await new Promise(resolve => setTimeout(resolve, 50))
+  await nextTick()
+}
+
+let wrapper: ReturnType<typeof mountEdit> | undefined
+afterEach(() => wrapper?.unmount())
+
+describe('reset with a repeater', () => {
+  it('formKitDataEdit Reset restores repeater row fields', async () => {
+    wrapper = mountEdit({
+      id: 'reset-repeater',
+      schema,
+      data: initial(),
+      showReset: true,
+    })
+    await settle()
+    const form = getNode('reset-repeater')!
+    form.input(edited, false)
+    await settle()
+    expect(form.value).toEqual(edited)
+    wrapper.el.querySelector<HTMLButtonElement>('button[type="reset"]')!.click()
+    await settle()
+    expect(form.value).toEqual(initial())
+  })
+
+  it('plain reset() still loses row fields (why resetForm exists)', async () => {
+    wrapper = mountEdit({
+      id: 'reset-repeater-plain',
+      schema,
+      data: initial(),
+    })
+    await settle()
+    const form = getNode('reset-repeater-plain')!
+    form.input(edited, false)
+    await settle()
+    reset('reset-repeater-plain')
+    await settle()
+    expect((form.value as typeof edited).rows[0]?.label).toBeUndefined()
+  })
+})

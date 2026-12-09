@@ -1,9 +1,9 @@
 <script setup lang='ts'>
 import type { FormKitSchemaDefinition } from '@formkit/core'
 import type { PropType } from 'vue'
-import { reset } from '@formkit/core'
 import { FormKit, FormKitMessages, FormKitSchema } from '@formkit/vue'
 import { ref, watch } from 'vue'
+import { resetForm } from '../utils/resetForm'
 import FormKitDataDebug from './FormKitDataDebug.vue'
 
 const props = defineProps({
@@ -98,7 +98,7 @@ function handleSave() {
 }
 
 function handleReset() {
-  reset(props.id)
+  resetForm(props.id)
   emit('onReset')
 }
 </script>
