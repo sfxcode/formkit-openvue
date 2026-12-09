@@ -382,6 +382,40 @@ describe('form ids and the data a form hands out', () => {
     }
   })
 
+  it('does not change the data object until the parent takes the saved data', async () => {
+    const data = reactive<Record<string, unknown>>({ title: 'T' })
+    wrapper = mountEdit({
+      id: 'one-way',
+      schema: flat,
+      data,
+      showDirtyBadge: true,
+    })
+    await settle()
+    await typeInto(wrapper.el, 'edited')
+    expect(data.title).toBe('T')
+    expect(wrapper.el.querySelector('.formkit-dirty-badge')).not.toBeNull()
+    data.title = 'from parent'
+    await settle()
+    expect(wrapper.el.querySelector('input')!.value).toBe('from parent')
+    expect(wrapper.el.querySelector('.formkit-dirty-badge')).toBeNull()
+  })
+
+  it('v-model stays a live two-way binding', async () => {
+    const model = ref<Record<string, unknown>>({ title: 'T' })
+    wrapper = mountEdit({
+      'id': 'two-way',
+      'schema': flat,
+      'modelValue': model.value,
+      'onUpdate:modelValue': (value: Record<string, unknown>) => {
+        model.value = value
+      },
+    })
+    await settle()
+    await typeInto(wrapper.el, 'live')
+    expect(model.value.title).toBe('live')
+    expect(model.value).not.toHaveProperty('slots')
+  })
+
   it('keeps the internal slots entry out of the saved data and the data object', async () => {
     const data = reactive<Record<string, unknown>>({ title: 'T' })
     const onDataSaved = vi.fn()

@@ -115,8 +115,10 @@ const emit = defineEmits(['dataSaved', 'onReset', 'onCancel'])
 
 const formData = defineModel<any>()
 
+// `data` is one-way: the form edits a copy, so the parent's object keeps its value until the parent takes
+// the saved data. `v-model` is the live two-way binding.
 if (props.data) {
-  formData.value = props.data
+  formData.value = clonePlain(props.data)
 }
 
 const formSchema = ref(props.schema)
@@ -154,15 +156,12 @@ async function captureBaseline() {
 }
 
 watch(() => props.data, (newData) => {
-  if (newData && newData !== formData.value) {
-    // FormKit also writes the edited value into this object; that is no new data and must not move the baseline
-    const isNewData = !isEqual(withoutSlots(newData), withoutSlots(context.value?.value))
-    formData.value = newData
-    if (isNewData) {
-      hasBaseline.value = false
-      captureBaseline()
-    }
-  }
+  // data the form already shows (a parent that took the saved data) is not new
+  if (!newData || isEqual(withoutSlots(newData), withoutSlots(formData.value)))
+    return
+  formData.value = clonePlain(newData)
+  hasBaseline.value = false
+  captureBaseline()
 }, { deep: true })
 
 onMounted(captureBaseline)

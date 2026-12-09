@@ -25,7 +25,7 @@ Use properties **:debug-schema="true"** and / or **:debug-data="true"** for debu
 | Property      | Type      | Description
 |:--------------| :-------- |:--------------------------------------------------------|
 | v-model       | Object    | The data object to be edited with 2-Way-Binding         |
-| data          | Object    | The data object to be edited                            |
+| data          | Object    | The data to be edited. One-way: the form edits a copy, your object is not changed |
 | :schema       | Object    | The schema object to be used                            |
 | id            | String    | The FormKit id of the form, Default: unique per instance |
 | :debug-schema | Boolean   | Display the schema                                      |
