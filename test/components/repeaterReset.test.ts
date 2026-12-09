@@ -441,48 +441,99 @@ describe('form ids and the data a form hands out', () => {
   })
 })
 
-describe('known issue: a repeater ignores values pushed into it', () => {
-  // `it.fails` passes while the bug exists and starts failing once it is fixed, so it cannot be forgotten.
-  // Neither `form.input()` nor a changed `data` prop reaches the rows of a repeater after mount.
-  it.fails('shows the rows of data that the parent replaces', async () => {
-    const rows = [
-      {
-        $formkit: 'formRepeater',
-        name: 'rows',
-        children: [
-          { $formkit: 'text', name: 'label' },
-        ],
-      },
-    ]
+describe('a repeater takes values pushed into it', () => {
+  const rowsSchema = [
+    {
+      $formkit: 'formRepeater',
+      name: 'rows',
+      children: [
+        { $formkit: 'text', name: 'label' },
+      ],
+    },
+  ]
+  const labels = (el: HTMLElement) => [
+    ...el.querySelectorAll('input'),
+  ].map(input => input.value)
+
+  it('shows the rows of data that the parent replaces, fewer or more', async () => {
     const data = ref<Record<string, unknown>>({
       rows: [
         { label: 'a' },
         { label: 'b' },
+        { label: 'c' },
       ],
     })
     const el = document.createElement('div')
     document.body.appendChild(el)
     const app = createApp({
-      render: () => h(FormKitDataEdit, { id: 'repeater-replaced', schema: rows, data: data.value }),
+      render: () => h(FormKitDataEdit, { id: 'repeater-replaced', schema: rowsSchema, data: data.value }),
     })
     app.use(plugin, freshConfig()).component('Button', Button)
     app.mount(el)
     try {
       await settle()
+      expect(labels(el)).toEqual(['a', 'b', 'c'])
       data.value = {
         rows: [
           { label: 'x' },
         ],
       }
       await settle()
-      expect([
-        ...el.querySelectorAll('input'),
-      ].map(i => i.value)).toEqual(['x'])
+      expect(labels(el)).toEqual(['x'])
+      expect(getNode('repeater-replaced')!.value).toMatchObject({
+        rows: [
+          { label: 'x' },
+        ],
+      })
+      data.value = {
+        rows: [
+          { label: 'p' },
+          { label: 'q' },
+          { label: 'r' },
+          { label: 's' },
+        ],
+      }
+      await settle()
+      expect(labels(el)).toEqual(['p', 'q', 'r', 's'])
     }
     finally {
       app.unmount()
       el.remove()
     }
+  })
+
+  it('takes form.input() and still follows typing and v-model', async () => {
+    const model = ref<Record<string, unknown>>({
+      rows: [
+        { label: 'a' },
+        { label: 'b' },
+      ],
+    })
+    wrapper = mountEdit({
+      'id': 'repeater-pushed',
+      'schema': rowsSchema,
+      'modelValue': model.value,
+      'onUpdate:modelValue': (value: Record<string, unknown>) => {
+        model.value = value
+      },
+    })
+    await settle()
+    getNode('repeater-pushed')!.input({
+      rows: [
+        { label: 'only' },
+      ],
+    }, false)
+    await settle()
+    expect(labels(wrapper.el)).toEqual(['only'])
+    const input = wrapper.el.querySelector('input')!
+    input.value = 'typed'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+    expect(model.value).toMatchObject({
+      rows: [
+        { label: 'typed' },
+      ],
+    })
   })
 })
 
@@ -528,7 +579,7 @@ describe('reset with a repeater', () => {
     expect(form.value).toEqual(initial())
   })
 
-  it('plain reset() still loses row fields (why resetForm exists)', async () => {
+  it('plain reset() restores the rows too, now that a repeater takes pushed values', async () => {
     wrapper = mountEdit({
       id: 'reset-repeater-plain',
       schema,
@@ -540,6 +591,6 @@ describe('reset with a repeater', () => {
     await settle()
     reset('reset-repeater-plain')
     await settle()
-    expect((form.value as ReturnType<typeof edited>).rows[0]?.label).toBeUndefined()
+    expect(form.value).toEqual(initial())
   })
 })

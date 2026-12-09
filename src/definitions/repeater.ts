@@ -130,6 +130,25 @@ export const formRepeaterDefinition: FormKitTypeDefinition = createInput(
 )
 
 function addRepeaterHandler(node: FormKitNode): void {
+  // The repeater and its inner list are two children of the form with the same name. For such duplicates
+  // FormKit never pushes a value into them, it only collects theirs, so a changed `data` or `form.input()`
+  // did not reach the rows. `mergeStrategy` makes FormKit treat them like ordinary children.
+  const setMergeStrategy = (target: FormKitNode): void => {
+    // typed as the 'synced' option of a form config; any truthy value turns it on for a node
+    (target.props as Record<string, unknown>).mergeStrategy = true
+  }
+  setMergeStrategy(node)
+  const markInnerList = (child: FormKitNode): void => {
+    if (child.type === 'list' && child.name === node.name)
+      setMergeStrategy(child)
+  }
+  node.on('created', () => {
+    const parent = node.parent
+    if (!parent)
+      return
+    parent.children.forEach(child => markInnerList(child as FormKitNode))
+    parent.on('child', ({ payload }) => markInnerList(payload as FormKitNode))
+  })
   const swapElements = (array: any[], index1: number, index2: number) => {
     array.splice(index2, 0, array.splice(index1, 1)[0])
     return array
