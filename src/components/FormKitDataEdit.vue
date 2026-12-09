@@ -73,7 +73,7 @@ const props = defineProps({
   },
   cancelVariant: {
     type: String,
-    default: 'text',
+    default: 'outlined',
   },
   cancelLabel: {
     type: String,
