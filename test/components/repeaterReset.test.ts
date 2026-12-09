@@ -127,7 +127,10 @@ describe('dirty badge', () => {
     wrapper.el.querySelector<HTMLButtonElement>('button[type="reset"]')!.click()
     await settle()
     expect(badge()).toBeNull()
-    form.input({ ...initial(), title: 'again' }, false)
+    form.input({
+      ...initial(),
+      title: 'again',
+    }, false)
     await settle()
     expect(badge()).not.toBeNull()
     wrapper.el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))

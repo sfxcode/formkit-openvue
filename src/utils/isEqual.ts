@@ -1,6 +1,6 @@
 /**
  * Deep equality for form values: arrays and plain objects are compared by content,
- * a `Date` by its time, everything else (including class instances such as
+ * a `Date` by its time, a key that is `undefined` like a missing key, everything else (including class instances such as
  * `CalendarDate`) by `valueOf()` when it is a primitive and by reference otherwise.
  */
 export function isEqual(a: unknown, b: unknown): boolean {
@@ -20,7 +20,10 @@ export function isEqual(a: unknown, b: unknown): boolean {
       return false
     return a.valueOf() !== a && Object.is(a.valueOf(), b.valueOf())
   }
-  const keys = Object.keys(a)
-  return keys.length === Object.keys(b).length
-    && keys.every(key => Object.hasOwn(b, key) && isEqual((a as any)[key], (b as any)[key]))
+  // a key with the value `undefined` is the same as a missing key: a field without data has one
+  const keys = new Set([
+    ...Object.keys(a),
+    ...Object.keys(b),
+  ])
+  return [...keys].every(key => isEqual((a as any)[key], (b as any)[key]))
 }
