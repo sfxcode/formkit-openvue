@@ -1,6 +1,7 @@
 <script setup lang='ts'>
 import type { FormKitSchemaDefinition } from '@formkit/core'
 import { FormKitDataEdit } from 'my-library'
+import { useFormCancel } from '../../composables/formCancel'
 import { useMessages } from '../../composables/messages'
 
 const props = defineProps<{
@@ -14,6 +15,7 @@ const props = defineProps<{
 }>()
 
 const { showSuccessMessage } = useMessages()
+const cancelHandler = useFormCancel()
 
 const formSchema = ref(props.schema)
 const formData = ref(props.data)
@@ -34,7 +36,7 @@ async function submitHandler() {
     <div class="demo-columns">
       <div>
         <div>
-          <FormKitDataEdit :data="formData" :schema="formSchema" debug-data show-reset show-cancel show-dirty-badge @data-saved="submitHandler" />
+          <FormKitDataEdit :data="formData" :schema="formSchema" debug-data show-reset show-cancel show-dirty-badge @data-saved="submitHandler" @on-cancel="cancelHandler" />
         </div>
       </div>
       <div class="demo-editor">

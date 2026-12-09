@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { reset } from '@formkit/core'
 import { FormKitDataEdit, useFormKitSchema } from 'my-library'
+import { useFormCancel } from '../../composables/formCancel'
 import { useMessages } from '../../composables/messages'
 
 const { addElement } = useFormKitSchema()
@@ -97,11 +97,8 @@ const data = ref({
   text: 'Lorem Ipsum',
 })
 
-const { showSuccessMessage, showInfoMessage } = useMessages()
-function cancelHandler() {
-  reset('FormKitDataEditId')
-  showInfoMessage('Form cancelled', 'Your changes were discarded')
-}
+const { showSuccessMessage } = useMessages()
+const cancelHandler = useFormCancel('FormKitDataEditId')
 
 async function submitHandler(data: any) {
   showSuccessMessage(`Form Submitted ${data?.email}`, 'Form submitted successfully')

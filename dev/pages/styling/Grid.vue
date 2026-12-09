@@ -1,5 +1,8 @@
 <script setup lang='ts'>
 import { FormKitDataEdit, FormKitDataView } from 'my-library-components'
+import { useFormCancel } from '../../composables/formCancel'
+
+const cancelHandler = useFormCancel()
 
 const schema
   = [
@@ -62,7 +65,7 @@ const data = { name: 'Hey Some Value', name2: 'Another value !', name3: 42 }
   </h2>
   <h4>12 Column Grid used</h4>
   <div class="w-1/3">
-    <FormKitDataEdit :schema="schema" :data="data" :debug-schema="false" :debug-data="false" show-reset show-cancel show-dirty-badge />
+    <FormKitDataEdit :schema="schema" :data="data" :debug-schema="false" :debug-data="false" show-reset show-cancel show-dirty-badge @on-cancel="cancelHandler" />
   </div>
   <h2 class="text-color-[var(--p-primary-color)]">
     Grid in Data View

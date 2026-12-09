@@ -1,6 +1,7 @@
 <script setup lang='ts'>
 import { FormKit } from '@formkit/vue'
 import { FormKitDataEdit } from 'my-library'
+import { useFormCancel } from '../../composables/formCancel'
 import { useMessages } from '../../composables/messages'
 
 const data = ref({ option: 'hourly' })
@@ -12,6 +13,7 @@ const options = [
 ]
 
 const { showSuccessMessage } = useMessages()
+const cancelHandler = useFormCancel()
 async function submitHandler() {
   showSuccessMessage('Form Submitted ...', 'Form submitted successfully')
 }
@@ -19,7 +21,7 @@ async function submitHandler() {
 
 <template>
   <OpenVueData header="Slot Demo">
-    <FormKitDataEdit :data="data" :debug-data="true" show-reset show-cancel show-dirty-badge @data-saved="submitHandler">
+    <FormKitDataEdit :data="data" :debug-data="true" show-reset show-cancel show-dirty-badge @data-saved="submitHandler" @on-cancel="cancelHandler">
       <FormKit
         type="formSelect"
         name="option"
