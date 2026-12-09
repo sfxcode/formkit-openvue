@@ -49,7 +49,7 @@ const props = defineProps({
   },
   resetSeverity: {
     type: String,
-    default: 'danger',
+    default: 'secondary',
   },
   resetLabel: {
     type: String,
