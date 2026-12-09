@@ -139,6 +139,52 @@ describe('dirty badge', () => {
   })
 })
 
+describe('cancel and reset revert the form', () => {
+  async function typeInto(el: HTMLElement, index: number, value: string) {
+    const input = el.querySelectorAll('input')[index]!
+    input.value = value
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+  }
+  const click = async (el: HTMLElement, label: string) => {
+    [...el.querySelectorAll('button')].find(b => b.textContent === label)!.click()
+    await settle()
+  }
+  const flat = [{ $formkit: 'text', name: 'title' }, { $formkit: 'text', name: 'other' }]
+  const state = (el: HTMLElement) => ({
+    inputs: [...el.querySelectorAll('input')].map(i => i.value),
+    badge: !!el.querySelector('.formkit-dirty-badge'),
+  })
+
+  it('cancel restores the initial values and hides the badge', async () => {
+    const onCancel = vi.fn()
+    wrapper = mountEdit({ id: 'cancel-revert', schema: flat, data: { title: 'T', other: 'O' }, showCancel: true, showDirtyBadge: true, onOnCancel: onCancel })
+    await settle()
+    await typeInto(wrapper.el, 0, 'X')
+    expect(state(wrapper.el)).toEqual({ inputs: ['X', 'O'], badge: true })
+    await click(wrapper.el, 'Cancel')
+    expect(state(wrapper.el)).toEqual({ inputs: ['T', 'O'], badge: false })
+    expect(onCancel).toHaveBeenCalledOnce()
+  })
+
+  it('after a save cancel and reset go back to the saved values', async () => {
+    wrapper = mountEdit({ id: 'cancel-saved', schema: flat, data: { title: 'T', other: 'O' }, showCancel: true, showReset: true, showDirtyBadge: true })
+    await settle()
+    await typeInto(wrapper.el, 0, 'Y')
+    wrapper.el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await settle()
+    expect(state(wrapper.el).badge).toBe(false)
+    await typeInto(wrapper.el, 1, 'Z')
+    await click(wrapper.el, 'Cancel')
+    expect(state(wrapper.el)).toEqual({ inputs: ['Y', 'O'], badge: false })
+    await typeInto(wrapper.el, 0, 'W')
+    await click(wrapper.el, 'Reset')
+    expect(state(wrapper.el)).toEqual({ inputs: ['Y', 'O'], badge: false })
+    await typeInto(wrapper.el, 0, 'V')
+    expect(state(wrapper.el)).toEqual({ inputs: ['V', 'O'], badge: true })
+  })
+})
+
 describe('action buttons', () => {
   it('render cancel, reset, then the primary submit button last', async () => {
     wrapper = mountEdit({

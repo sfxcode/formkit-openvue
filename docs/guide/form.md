@@ -29,9 +29,9 @@ Use properties **:debug-schema="true"** and / or **:debug-data="true"** for debu
 | :schema       | Object    | The schema object to be used                            |
 | :debug-schema | Boolean   | Display the schema                                      |
 | :debug-data   | Boolean   | Display the data                                        |
-| :show-reset   | Boolean   | Display some Button for resetting data to initial state |
+| :show-reset   | Boolean   | Display some Button for resetting data to the last saved (or initial) state |
 | :show-dirty-badge | Boolean | Display a badge while the form differs from its initial value (or its last save) |
-| :show-cancel  | Boolean   | Display a Cancel button, emits `onCancel` (the data is not changed) |
+| :show-cancel  | Boolean   | Display a Cancel button: reverts the form to its last saved (or initial) value and emits `onCancel` |
 ### Style Properties
 
 | Property       | Type    | Description

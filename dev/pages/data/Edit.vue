@@ -98,7 +98,7 @@ const data = ref({
 })
 
 const { showSuccessMessage } = useMessages()
-const cancelHandler = useFormCancel('FormKitDataEditId')
+const cancelHandler = useFormCancel()
 
 async function submitHandler(data: any) {
   showSuccessMessage(`Form Submitted ${data?.email}`, 'Form submitted successfully')

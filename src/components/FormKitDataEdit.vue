@@ -133,7 +133,7 @@ watch(() => props.data, (newData) => {
 }, { deep: true })
 
 const context = useFormKitContextById(props.id)
-// the value of the last save; until then the form is compared with its initial value
+// the value of the last save; until then the form is compared with, and reverted to, its initial value
 const savedValue = ref<unknown>(undefined)
 const hasSaved = ref(false)
 
@@ -153,18 +153,25 @@ const isDirty = computed(() => {
 })
 
 function handleSave() {
-  savedValue.value = clonePlain(context.value?.value)
+  savedValue.value = clonePlain(withoutSlots(context.value?.value))
   hasSaved.value = true
   emit('dataSaved', formData.value)
 }
 
+// Puts the form back to its last saved value, or to its initial value before the first save.
+function revert() {
+  resetForm(props.id, hasSaved.value
+    ? clonePlain(savedValue.value)
+    : undefined)
+}
+
 function handleReset() {
-  resetForm(props.id)
-  hasSaved.value = false
+  revert()
   emit('onReset')
 }
 
 function handleCancel() {
+  revert()
   emit('onCancel')
 }
 </script>
