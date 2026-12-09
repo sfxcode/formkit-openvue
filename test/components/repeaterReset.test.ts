@@ -9,16 +9,19 @@ const Button = defineComponent({
   props: ['label'],
   setup: (p, { attrs }) => () => h('button', attrs, p.label),
 })
-const config = defaultConfig({
-  inputs: { formRepeater: formRepeaterDefinition },
-})
+// a config of its own for every app: FormKit's plugin keeps state in the config it is given
+function freshConfig() {
+  return defaultConfig({
+    inputs: { formRepeater: formRepeaterDefinition },
+  })
+}
 function mountEdit(props: Record<string, unknown>) {
   const el = document.createElement('div')
   document.body.appendChild(el)
   const app = createApp({
     render: () => h(FormKitDataEdit, props),
   })
-  app.use(plugin, config).component('Button', Button)
+  app.use(plugin, freshConfig()).component('Button', Button)
   app.mount(el)
   return {
     el,
@@ -47,11 +50,14 @@ function initial() {
     ],
   }
 }
-const edited = {
-  title: 'changed',
-  rows: [
-    { label: 'edited' },
-  ],
+// FormKit mutates the objects it is given, so every use gets a fresh one
+function edited() {
+  return {
+    title: 'changed',
+    rows: [
+      { label: 'edited' },
+    ],
+  }
 }
 async function settle() {
   await nextTick()
@@ -100,7 +106,7 @@ describe('dirty badge', () => {
       data: initial(),
     })
     await settle()
-    getNode('dirty-off')!.input(edited, false)
+    getNode('dirty-off')!.input(edited(), false)
     await settle()
     expect(wrapper.el.querySelector('.formkit-dirty-badge')).toBeNull()
     wrapper.unmount()
@@ -116,13 +122,13 @@ describe('dirty badge', () => {
     const badge = () => wrapper!.el.querySelector('.formkit-dirty-badge')
     expect(badge()).toBeNull()
     const form = getNode('dirty-on')!
-    form.input(edited, false)
+    form.input(edited(), false)
     await settle()
     expect(badge()?.textContent).toBe('Unsaved changes')
     form.input(initial(), false)
     await settle()
     expect(badge()).toBeNull()
-    form.input(edited, false)
+    form.input(edited(), false)
     await settle()
     wrapper.el.querySelector<HTMLButtonElement>('button[type="reset"]')!.click()
     await settle()
@@ -311,7 +317,7 @@ describe('data replaced by the parent', () => {
         showDirtyBadge: true,
       }),
     })
-    app.use(plugin, config).component('Button', Button)
+    app.use(plugin, freshConfig()).component('Button', Button)
     app.mount(el)
     await settle()
     data.value = { title: 'two' }
@@ -360,7 +366,7 @@ describe('form ids and the data a form hands out', () => {
         h('div', { class: 'second' }, h(FormKitDataEdit, props('two'))),
       ],
     })
-    app.use(plugin, config).component('Button', Button)
+    app.use(plugin, freshConfig()).component('Button', Button)
     app.mount(el)
     try {
       const first = el.querySelector<HTMLElement>('.first')!
@@ -435,6 +441,51 @@ describe('form ids and the data a form hands out', () => {
   })
 })
 
+describe('known issue: a repeater ignores values pushed into it', () => {
+  // `it.fails` passes while the bug exists and starts failing once it is fixed, so it cannot be forgotten.
+  // Neither `form.input()` nor a changed `data` prop reaches the rows of a repeater after mount.
+  it.fails('shows the rows of data that the parent replaces', async () => {
+    const rows = [
+      {
+        $formkit: 'formRepeater',
+        name: 'rows',
+        children: [
+          { $formkit: 'text', name: 'label' },
+        ],
+      },
+    ]
+    const data = ref<Record<string, unknown>>({
+      rows: [
+        { label: 'a' },
+        { label: 'b' },
+      ],
+    })
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const app = createApp({
+      render: () => h(FormKitDataEdit, { id: 'repeater-replaced', schema: rows, data: data.value }),
+    })
+    app.use(plugin, freshConfig()).component('Button', Button)
+    app.mount(el)
+    try {
+      await settle()
+      data.value = {
+        rows: [
+          { label: 'x' },
+        ],
+      }
+      await settle()
+      expect([
+        ...el.querySelectorAll('input'),
+      ].map(i => i.value)).toEqual(['x'])
+    }
+    finally {
+      app.unmount()
+      el.remove()
+    }
+  })
+})
+
 describe('action buttons', () => {
   it('render cancel, reset, then the primary submit button last', async () => {
     wrapper = mountEdit({
@@ -450,9 +501,7 @@ describe('action buttons', () => {
     ].filter(b => b.style.display !== 'none').map(b => b.textContent)
     // Reset has nothing to revert while the form is clean
     expect(labels()).toEqual(['Cancel', 'Save'])
-    const input = wrapper.el.querySelector('input')!
-    input.value = 'changed'
-    input.dispatchEvent(new Event('input', { bubbles: true }))
+    getNode('button-order')!.input(edited(), false)
     await settle()
     expect(labels()).toEqual(['Cancel', 'Reset', 'Save'])
   })
@@ -468,9 +517,12 @@ describe('reset with a repeater', () => {
     })
     await settle()
     const form = getNode('reset-repeater')!
-    form.input(edited, false)
+    // edit the first row the way a user does: programmatic input does not reach a repeater, see below
+    const rowInput = wrapper.el.querySelectorAll('input')[1]!
+    rowInput.value = 'edited'
+    rowInput.dispatchEvent(new Event('input', { bubbles: true }))
     await settle()
-    expect(form.value).toEqual(edited)
+    expect((form.value as ReturnType<typeof initial>).rows[0]!.label).toBe('edited')
     wrapper.el.querySelector<HTMLButtonElement>('button[type="reset"]')!.click()
     await settle()
     expect(form.value).toEqual(initial())
@@ -484,10 +536,10 @@ describe('reset with a repeater', () => {
     })
     await settle()
     const form = getNode('reset-repeater-plain')!
-    form.input(edited, false)
+    form.input(edited(), false)
     await settle()
     reset('reset-repeater-plain')
     await settle()
-    expect((form.value as typeof edited).rows[0]?.label).toBeUndefined()
+    expect((form.value as ReturnType<typeof edited>).rows[0]?.label).toBeUndefined()
   })
 })
