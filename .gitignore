@@ -33,3 +33,7 @@ scratch
 docs/.vitepress/cache
 docs/.vitepress/dist
 .claude
+
+# local tooling
+.codegraph
+.mcp.json
