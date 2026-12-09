@@ -445,10 +445,16 @@ describe('action buttons', () => {
       showCancel: true,
     })
     await settle()
-    const labels = [
-      ...wrapper.el.querySelectorAll('.formkit-actions button'),
-    ].map(b => b.textContent)
-    expect(labels).toEqual(['Cancel', 'Reset', 'Save'])
+    const labels = () => [
+      ...wrapper!.el.querySelectorAll<HTMLElement>('.formkit-actions button'),
+    ].filter(b => b.style.display !== 'none').map(b => b.textContent)
+    // Reset has nothing to revert while the form is clean
+    expect(labels()).toEqual(['Cancel', 'Save'])
+    const input = wrapper.el.querySelector('input')!
+    input.value = 'changed'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+    expect(labels()).toEqual(['Cancel', 'Reset', 'Save'])
   })
 })
 

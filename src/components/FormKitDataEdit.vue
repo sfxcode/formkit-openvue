@@ -224,7 +224,7 @@ function handleCancel() {
       <slot name="submit">
         <span v-if="showDirtyBadge && isDirty" role="status" class="formkit-dirty-badge" :class="dirtyBadgeClass">{{ dirtyLabel }}</span>
         <Button v-if="showCancel" type="button" :icon="cancelIcon" :label="cancelLabel" :class="cancelClass" :severity="cancelSeverity" :variant="cancelVariant || undefined" @click="handleCancel" />
-        <Button v-if="showReset" type="reset" :icon="resetIcon" :label="resetLabel" :class="resetClass" :severity="resetSeverity" @click="handleReset" />
+        <Button v-if="showReset" v-show="isDirty" type="reset" :icon="resetIcon" :label="resetLabel" :class="resetClass" :severity="resetSeverity" @click="handleReset" />
         <Button :icon="submitIcon" type="submit" :label="submitLabel" :class="submitClass" :severity="submitSeverity" @submit="handleSave" />
       </slot>
     </template>

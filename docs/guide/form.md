@@ -30,7 +30,7 @@ Use properties **:debug-schema="true"** and / or **:debug-data="true"** for debu
 | id            | String    | The FormKit id of the form, Default: unique per instance |
 | :debug-schema | Boolean   | Display the schema                                      |
 | :debug-data   | Boolean   | Display the data                                        |
-| :show-reset   | Boolean   | Display some Button for resetting data to the last saved (or initial) state |
+| :show-reset   | Boolean   | Display a Button for resetting data to the last saved (or initial) state, only while the form has changes |
 | :show-dirty-badge | Boolean | Display a badge while the form differs from its initial value (or its last save) |
 | :show-cancel  | Boolean   | Display a Cancel button: reverts the form to its last saved (or initial) value and emits `onCancel` |
 ### Style Properties
