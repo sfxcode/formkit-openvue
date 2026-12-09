@@ -87,6 +87,7 @@ describe('cancel button', () => {
     ].find(b => b.textContent === 'Cancel')!
     button.click()
     expect(onCancel).toHaveBeenCalledOnce()
+    expect(button.getAttribute('variant')).toBe('text')
     expect(getNode('cancel-shown')!.value).toMatchObject(initial())
   })
 })

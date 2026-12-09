@@ -47,6 +47,7 @@ Use properties **:debug-schema="true"** and / or **:debug-data="true"** for debu
 | resetIcon     | String  | OpenVue Button icon                        |
 | cancelClass    | String  | Add additional classes to the cancel button |
 | cancelSeverity | String  | OpenVue Button severity, Default: secondary |
+| cancelVariant  | String  | OpenVue Button variant, Default: text       |
 | cancelLabel    | String  | Default: Cancel                             |
 | cancelIcon     | String  | OpenVue Button icon                        |
 
