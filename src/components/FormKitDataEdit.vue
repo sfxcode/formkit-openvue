@@ -3,7 +3,7 @@ import type { FormKitSchemaDefinition } from '@formkit/core'
 import type { PropType } from 'vue'
 import { getNode } from '@formkit/core'
 import { FormKit, FormKitMessages, FormKitSchema, useFormKitContextById } from '@formkit/vue'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { clonePlain } from '../utils/clonePlain'
 import { isEqual } from '../utils/isEqual'
 import { resetForm } from '../utils/resetForm'
@@ -126,16 +126,7 @@ watch(() => props.schema, (newSchema) => {
   formSchema.value = newSchema
 }, { deep: true })
 
-watch(() => props.data, (newData) => {
-  if (newData && newData !== formData.value) {
-    formData.value = newData
-  }
-}, { deep: true })
-
 const context = useFormKitContextById(props.id)
-// the value of the last save; until then the form is compared with, and reverted to, its initial value
-const savedValue = ref<unknown>(undefined)
-const hasSaved = ref(false)
 
 // FormKit adds an internal `slots` entry to a form's value; it is not user data
 function withoutSlots(value: any) {
@@ -145,24 +136,52 @@ function withoutSlots(value: any) {
   return rest
 }
 
+// The value the form is compared with and reverted to: the value it has once it has settled after
+// loading, then the value of the last save. Not the initial data: a field with a default `value` or
+// one that coerces its value (a number input) changes the form value after it was created, and the form
+// would be dirty before anyone touched it.
+const baseline = ref<unknown>(undefined)
+const hasBaseline = ref(false)
+
+async function captureBaseline() {
+  await nextTick()
+  await getNode(props.id)?.settled
+  baseline.value = clonePlain(withoutSlots(context.value?.value))
+  hasBaseline.value = true
+}
+
+watch(() => props.data, (newData) => {
+  if (newData && newData !== formData.value) {
+    // FormKit also writes the edited value into this object; that is no new data and must not move the baseline
+    const isNewData = !isEqual(withoutSlots(newData), withoutSlots(context.value?.value))
+    formData.value = newData
+    if (isNewData) {
+      hasBaseline.value = false
+      captureBaseline()
+    }
+  }
+}, { deep: true })
+
+onMounted(captureBaseline)
+
 const isDirty = computed(() => {
-  const node = getNode(props.id)
-  if (!node || !context.value)
+  if (!hasBaseline.value || !context.value)
     return false
-  return !isEqual(withoutSlots(context.value.value), withoutSlots(hasSaved.value ? savedValue.value : node.props.initial))
+  return !isEqual(withoutSlots(context.value.value), baseline.value)
 })
 
 function handleSave() {
-  savedValue.value = clonePlain(withoutSlots(context.value?.value))
-  hasSaved.value = true
+  baseline.value = clonePlain(withoutSlots(context.value?.value))
+  hasBaseline.value = true
   emit('dataSaved', formData.value)
 }
 
-// Puts the form back to its last saved value, or to its initial value before the first save.
+// Puts the form back to its baseline, see above.
 function revert() {
-  resetForm(props.id, hasSaved.value
-    ? clonePlain(savedValue.value)
-    : undefined)
+  if (hasBaseline.value)
+    resetForm(props.id, clonePlain(baseline.value))
+  else
+    resetForm(props.id)
 }
 
 function handleReset() {

@@ -1,7 +1,7 @@
 import { getNode, reset } from '@formkit/core'
 import { defaultConfig, plugin } from '@formkit/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, h, nextTick } from 'vue'
+import { createApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
 import FormKitDataEdit from '../../src/components/FormKitDataEdit.vue'
 import { formRepeaterDefinition } from '../../src/definitions/repeater'
 
@@ -147,28 +147,55 @@ describe('cancel and reset revert the form', () => {
     await settle()
   }
   const click = async (el: HTMLElement, label: string) => {
-    [...el.querySelectorAll('button')].find(b => b.textContent === label)!.click()
+    [
+      ...el.querySelectorAll('button'),
+    ].find(b => b.textContent === label)!.click()
     await settle()
   }
-  const flat = [{ $formkit: 'text', name: 'title' }, { $formkit: 'text', name: 'other' }]
+  const flat = [
+    { $formkit: 'text', name: 'title' },
+    { $formkit: 'text', name: 'other' },
+  ]
   const state = (el: HTMLElement) => ({
-    inputs: [...el.querySelectorAll('input')].map(i => i.value),
+    inputs: [
+      ...el.querySelectorAll('input'),
+    ].map(i => i.value),
     badge: !!el.querySelector('.formkit-dirty-badge'),
   })
 
   it('cancel restores the initial values and hides the badge', async () => {
     const onCancel = vi.fn()
-    wrapper = mountEdit({ id: 'cancel-revert', schema: flat, data: { title: 'T', other: 'O' }, showCancel: true, showDirtyBadge: true, onOnCancel: onCancel })
+    wrapper = mountEdit({
+      id: 'cancel-revert',
+      schema: flat,
+      data: { title: 'T', other: 'O' },
+      showCancel: true,
+      showDirtyBadge: true,
+      onOnCancel: onCancel,
+    })
     await settle()
     await typeInto(wrapper.el, 0, 'X')
-    expect(state(wrapper.el)).toEqual({ inputs: ['X', 'O'], badge: true })
+    expect(state(wrapper.el)).toEqual({
+      inputs: ['X', 'O'],
+      badge: true,
+    })
     await click(wrapper.el, 'Cancel')
-    expect(state(wrapper.el)).toEqual({ inputs: ['T', 'O'], badge: false })
+    expect(state(wrapper.el)).toEqual({
+      inputs: ['T', 'O'],
+      badge: false,
+    })
     expect(onCancel).toHaveBeenCalledOnce()
   })
 
   it('after a save cancel and reset go back to the saved values', async () => {
-    wrapper = mountEdit({ id: 'cancel-saved', schema: flat, data: { title: 'T', other: 'O' }, showCancel: true, showReset: true, showDirtyBadge: true })
+    wrapper = mountEdit({
+      id: 'cancel-saved',
+      schema: flat,
+      data: { title: 'T', other: 'O' },
+      showCancel: true,
+      showReset: true,
+      showDirtyBadge: true,
+    })
     await settle()
     await typeInto(wrapper.el, 0, 'Y')
     wrapper.el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
@@ -176,12 +203,134 @@ describe('cancel and reset revert the form', () => {
     expect(state(wrapper.el).badge).toBe(false)
     await typeInto(wrapper.el, 1, 'Z')
     await click(wrapper.el, 'Cancel')
-    expect(state(wrapper.el)).toEqual({ inputs: ['Y', 'O'], badge: false })
+    expect(state(wrapper.el)).toEqual({
+      inputs: ['Y', 'O'],
+      badge: false,
+    })
     await typeInto(wrapper.el, 0, 'W')
     await click(wrapper.el, 'Reset')
-    expect(state(wrapper.el)).toEqual({ inputs: ['Y', 'O'], badge: false })
+    expect(state(wrapper.el)).toEqual({
+      inputs: ['Y', 'O'],
+      badge: false,
+    })
     await typeInto(wrapper.el, 0, 'V')
-    expect(state(wrapper.el)).toEqual({ inputs: ['V', 'O'], badge: true })
+    expect(state(wrapper.el)).toEqual({
+      inputs: ['V', 'O'],
+      badge: true,
+    })
+  })
+})
+
+describe('fields with their own default value', () => {
+  const withDefaults = [
+    { $formkit: 'text', name: 'a', value: 'default A' },
+    { $formkit: 'text', name: 'b' },
+  ]
+
+  it('are not dirty on load, and cancel and reset keep the defaults', async () => {
+    wrapper = mountEdit({
+      id: 'defaults',
+      schema: withDefaults,
+      data: {},
+      showCancel: true,
+      showReset: true,
+      showDirtyBadge: true,
+    })
+    await settle()
+    const el = wrapper.el
+    expect(el.querySelector('.formkit-dirty-badge')).toBeNull()
+
+    const input = el.querySelectorAll('input')[0]!
+    input.value = 'changed'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+    expect(el.querySelector('.formkit-dirty-badge')).not.toBeNull()
+    for (const label of ['Cancel', 'Reset']) {
+      [
+        ...el.querySelectorAll('button'),
+      ].find(b => b.textContent === label)!.click()
+      await settle()
+      expect(el.querySelectorAll('input')[0]!.value).toBe('default A')
+      expect(el.querySelector('.formkit-dirty-badge')).toBeNull()
+      input.value = 'changed'
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await settle()
+    }
+  })
+})
+
+describe('reactive data passed as the data prop', () => {
+  it('shows the badge for the very first change and cancel reverts it', async () => {
+    const schemaWithDefault = [
+      { $formkit: 'text', name: 'a', value: 'default A' },
+    ]
+    const data = reactive({})
+    wrapper = mountEdit({
+      id: 'reactive-data',
+      schema: schemaWithDefault,
+      data,
+      showCancel: true,
+      showDirtyBadge: true,
+    })
+    await settle()
+    const el = wrapper.el
+    const input = el.querySelector('input')!
+    const type = async (value: string) => {
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await settle()
+    }
+    expect(el.querySelector('.formkit-dirty-badge')).toBeNull()
+    await type('first change')
+    expect(el.querySelector('.formkit-dirty-badge')).not.toBeNull()
+    await type('second change')
+    expect(el.querySelector('.formkit-dirty-badge')).not.toBeNull()
+    ;[
+      ...el.querySelectorAll('button'),
+    ].find(b => b.textContent === 'Cancel')!.click()
+    await settle()
+    expect(input.value).toBe('default A')
+    expect(el.querySelector('.formkit-dirty-badge')).toBeNull()
+  })
+})
+
+describe('data replaced by the parent', () => {
+  it('becomes the new baseline: no badge, and cancel reverts to it', async () => {
+    const flat = [
+      { $formkit: 'text', name: 'title' },
+    ]
+    const data = ref<Record<string, unknown>>({ title: 'one' })
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const app = createApp({
+      render: () => h(FormKitDataEdit, {
+        id: 'replaced-data',
+        schema: flat,
+        data: data.value,
+        showCancel: true,
+        showDirtyBadge: true,
+      }),
+    })
+    app.use(plugin, config).component('Button', Button)
+    app.mount(el)
+    await settle()
+    data.value = { title: 'two' }
+    await settle()
+    const input = el.querySelector('input')!
+    expect(input.value).toBe('two')
+    expect(el.querySelector('.formkit-dirty-badge')).toBeNull()
+    input.value = 'edited'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+    expect(el.querySelector('.formkit-dirty-badge')).not.toBeNull()
+    ;[
+      ...el.querySelectorAll('button'),
+    ].find(b => b.textContent === 'Cancel')!.click()
+    await settle()
+    expect(input.value).toBe('two')
+    expect(el.querySelector('.formkit-dirty-badge')).toBeNull()
+    app.unmount()
+    el.remove()
   })
 })
 
