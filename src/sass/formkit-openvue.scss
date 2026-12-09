@@ -153,7 +153,18 @@ $grid-breakpoints: (
     padding-top: 0.5rem;
     display: flex;
     justify-content: flex-end;
+    align-items: center;
     gap: 0.5rem;
+
+    .formkit-dirty-badge {
+      margin-right: auto;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--p-orange-700, #c2410c);
+      background: var(--p-orange-100, #ffedd5);
+    }
   }
 
   .p-action-buttons  {

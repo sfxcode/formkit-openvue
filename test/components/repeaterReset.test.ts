@@ -92,6 +92,50 @@ describe('cancel button', () => {
   })
 })
 
+describe('dirty badge', () => {
+  it('is hidden by default, shows for changed data and hides after reset or save', async () => {
+    wrapper = mountEdit({
+      id: 'dirty-off',
+      schema,
+      data: initial(),
+    })
+    await settle()
+    getNode('dirty-off')!.input(edited, false)
+    await settle()
+    expect(wrapper.el.querySelector('.formkit-dirty-badge')).toBeNull()
+    wrapper.unmount()
+
+    wrapper = mountEdit({
+      id: 'dirty-on',
+      schema,
+      data: initial(),
+      showDirtyBadge: true,
+      showReset: true,
+    })
+    await settle()
+    const badge = () => wrapper!.el.querySelector('.formkit-dirty-badge')
+    expect(badge()).toBeNull()
+    const form = getNode('dirty-on')!
+    form.input(edited, false)
+    await settle()
+    expect(badge()?.textContent).toBe('Unsaved changes')
+    form.input(initial(), false)
+    await settle()
+    expect(badge()).toBeNull()
+    form.input(edited, false)
+    await settle()
+    wrapper.el.querySelector<HTMLButtonElement>('button[type="reset"]')!.click()
+    await settle()
+    expect(badge()).toBeNull()
+    form.input({ ...initial(), title: 'again' }, false)
+    await settle()
+    expect(badge()).not.toBeNull()
+    wrapper.el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await settle()
+    expect(badge()).toBeNull()
+  })
+})
+
 describe('action buttons', () => {
   it('render cancel, reset, then the primary submit button last', async () => {
     wrapper = mountEdit({

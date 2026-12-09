@@ -125,6 +125,7 @@ async function submitHandler(data: any) {
       :schema="schema"
       :show-reset="showReset"
       :show-cancel="showCancel"
+      show-dirty-badge
       :submit-label="t('save')"
       @data-saved="submitHandler"
       @on-reset="() => { console.log('Form Reset') }"

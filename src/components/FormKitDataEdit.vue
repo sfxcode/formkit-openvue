@@ -1,8 +1,11 @@
 <script setup lang='ts'>
 import type { FormKitSchemaDefinition } from '@formkit/core'
 import type { PropType } from 'vue'
-import { FormKit, FormKitMessages, FormKitSchema } from '@formkit/vue'
-import { ref, watch } from 'vue'
+import { getNode } from '@formkit/core'
+import { FormKit, FormKitMessages, FormKitSchema, useFormKitContextById } from '@formkit/vue'
+import { computed, ref, watch } from 'vue'
+import { clonePlain } from '../utils/clonePlain'
+import { isEqual } from '../utils/isEqual'
 import { resetForm } from '../utils/resetForm'
 import FormKitDataDebug from './FormKitDataDebug.vue'
 
@@ -87,6 +90,18 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  showDirtyBadge: {
+    type: Boolean,
+    default: false,
+  },
+  dirtyLabel: {
+    type: String,
+    default: 'Unsaved changes',
+  },
+  dirtyBadgeClass: {
+    type: String,
+    default: '',
+  },
   debugData: {
     type: Boolean,
     default: false,
@@ -117,12 +132,35 @@ watch(() => props.data, (newData) => {
   }
 }, { deep: true })
 
+const context = useFormKitContextById(props.id)
+// the value of the last save; until then the form is compared with its initial value
+const savedValue = ref<unknown>(undefined)
+const hasSaved = ref(false)
+
+// FormKit adds an internal `slots` entry to a form's value; it is not user data
+function withoutSlots(value: any) {
+  if (!value || typeof value !== 'object')
+    return value
+  const { slots: _slots, ...rest } = value
+  return rest
+}
+
+const isDirty = computed(() => {
+  const node = getNode(props.id)
+  if (!node || !context.value)
+    return false
+  return !isEqual(withoutSlots(context.value.value), withoutSlots(hasSaved.value ? savedValue.value : node.props.initial))
+})
+
 function handleSave() {
+  savedValue.value = clonePlain(context.value?.value)
+  hasSaved.value = true
   emit('dataSaved', formData.value)
 }
 
 function handleReset() {
   resetForm(props.id)
+  hasSaved.value = false
   emit('onReset')
 }
 
@@ -153,6 +191,7 @@ function handleCancel() {
     </template>
     <template #submit>
       <slot name="submit">
+        <span v-if="showDirtyBadge && isDirty" role="status" class="formkit-dirty-badge" :class="dirtyBadgeClass">{{ dirtyLabel }}</span>
         <Button v-if="showCancel" type="button" :icon="cancelIcon" :label="cancelLabel" :class="cancelClass" :severity="cancelSeverity" :variant="cancelVariant || undefined" @click="handleCancel" />
         <Button v-if="showReset" type="reset" :icon="resetIcon" :label="resetLabel" :class="resetClass" :severity="resetSeverity" @click="handleReset" />
         <Button :icon="submitIcon" type="submit" :label="submitLabel" :class="submitClass" :severity="submitSeverity" @submit="handleSave" />
