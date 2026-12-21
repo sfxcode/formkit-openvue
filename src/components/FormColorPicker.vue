@@ -21,11 +21,19 @@ const props = defineProps({
   },
 })
 
-const { unstyled, handleChange, modelValue } = useFormKitInput(props.context)
+const { unstyled, handleBlur, handleChange, modelValue } = useFormKitInput(props.context)
+
+// Blur only when focus really leaves the picker (not when it moves inside it).
+function handleFocusOut(event: FocusEvent) {
+  const root = event.currentTarget as HTMLElement | null
+  if (event.relatedTarget instanceof Node && root?.contains(event.relatedTarget))
+    return
+  handleBlur(event)
+}
 </script>
 
 <template>
-  <div class="p-formkit">
+  <div class="p-formkit" @focusout="handleFocusOut">
     <ColorPicker
       v-model="modelValue"
       v-bind="context?.attrs"

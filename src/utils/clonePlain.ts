@@ -30,7 +30,14 @@ export function clonePlain<T>(value: T, seen: WeakMap<object, unknown> = new Wea
     ? Object.create(null)
     : {}
   seen.set(value, copy)
-  for (const key of Object.keys(value))
-    copy[key] = clonePlain((value as Record<string, unknown>)[key], seen)
+  for (const key of Object.keys(value)) {
+    // defineProperty: assigning `__proto__` would replace the prototype instead of copying the key
+    Object.defineProperty(copy, key, {
+      value: clonePlain((value as Record<string, unknown>)[key], seen),
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    })
+  }
   return copy as T
 }

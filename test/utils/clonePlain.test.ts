@@ -77,3 +77,13 @@ describe('clonePlain', () => {
     expect(copy.a).not.toBe(shared)
   })
 })
+
+describe('clonePlain unsafe keys', () => {
+  it('copies an own __proto__ key as data without touching the prototype', () => {
+    const source = JSON.parse('{"__proto__":{"polluted":true},"a":1}')
+    const copy = clonePlain(source) as Record<string, unknown>
+    expect(Object.getPrototypeOf(copy)).toBe(Object.prototype)
+    expect(Object.keys(copy)).toEqual(['__proto__', 'a'])
+    expect((copy as any).polluted).toBeUndefined()
+  })
+})

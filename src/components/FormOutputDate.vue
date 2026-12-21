@@ -5,6 +5,7 @@ import type { FormKitIconProps } from './FormKitIcon.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormKitSection } from '../composables'
+import { toLocalDate } from '../utils/toLocalDate'
 import FormKitIcon from './FormKitIcon.vue'
 import FormKitPrefix from './FormKitPrefix.vue'
 import FormKitSuffix from './FormKitSuffix.vue'
@@ -25,7 +26,7 @@ const converted = computed(() => {
     let result = ''
     const format = props?.context?.attrs?.value?.format ? props?.context?.attrs.value.format : 'short'
     try {
-      result = d(props?.context?._value, format)
+      result = d(toLocalDate(props?.context?._value) as any, format)
     }
     // eslint-disable-next-line unused-imports/no-unused-vars
     catch (e) {

@@ -4,6 +4,8 @@ import type { PropType } from 'vue'
 
 import { FormKit, FormKitSchema } from '@formkit/vue'
 import { ref, watch } from 'vue'
+import { clonePlain } from '../utils/clonePlain'
+import { isEqual } from '../utils/isEqual'
 import FormKitDataDebug from './FormKitDataDebug.vue'
 
 const props = defineProps({
@@ -39,13 +41,14 @@ watch(() => props.schema, (newSchema) => {
 }, { deep: true })
 
 watch(() => props.data, (newData) => {
-  if (newData && newData !== formData.value) {
-    formData.value = newData
+  // the view works on a copy: the caller's object is never mutated (FormKitSchema adds a `slots` entry)
+  if (newData && !isEqual(newData, formData.value)) {
+    formData.value = clonePlain(newData)
   }
 }, { deep: true })
 
 if (props.data) {
-  formData.value = props.data
+  formData.value = clonePlain(props.data)
 }
 </script>
 
