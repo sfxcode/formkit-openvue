@@ -5,15 +5,10 @@ const version = import.meta.env.VITE_APP_VERSION
 
 const installCommand = 'pnpm add -D @sfxcode/formkit-openvue'
 
-const configExample = `// formkit.config.ts
-import type { DefaultConfigOptions } from '@formkit/vue'
-import { formInputs, formOutputs } from '@sfxcode/formkit-openvue'
+const configExample = `// main.ts
+import { FormKitOpenVue } from '@sfxcode/formkit-openvue'
 
-const config: DefaultConfigOptions = {
-  inputs: { ...formInputs, ...formOutputs },
-}
-
-export default config`
+app.use(FormKitOpenVue)`
 
 const schemaExample = `const schema = [
   { $formkit: 'formInputText', name: 'email', label: 'Email', validation: 'required|email' },

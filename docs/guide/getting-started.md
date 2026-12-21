@@ -14,21 +14,55 @@ Make sure all components of OpenVue you want to use are enabled in your configur
 
 ### Formkit Config
 
-Add a formkit.config.ts to your root dir and register formInputs for FormKit.
+Most projects need **no `formkit.config.ts`**. Install the `FormKitOpenVue` plugin and you are done. It registers FormKit, all inputs and outputs, auto-animate, the required asterisk and the multi-step plugin, plus the `de` and `en` locales:
 
-Sample:
+```ts
+// main.ts
+import { FormKitOpenVue } from '@sfxcode/formkit-openvue'
+
+app.use(FormKitOpenVue)
+```
+
+Options are merged over the defaults (your inputs and plugins are appended, your config wins):
+
+```ts
+app.use(FormKitOpenVue, {
+  locale: 'de', // active locale (default 'en')
+  locales: { fr }, // added to de/en
+  autoAnimate: {
+    options: { duration: 150 }
+  }, // or false to disable
+  inputs: { myInput }, // your own FormKit inputs
+  plugins: [myPlugin], // appended to the default plugins
+  rules: { myRule }, // any other FormKit config option (or use `config: {...}`)
+})
+```
+
+A `formkit.config.ts` is only needed if you want to share custom rules, messages or other FormKit options in one file. Use `createOpenVueFormKitConfig` to get the merged config:
 
 ```ts
 // formkit.config.ts
-import type { DefaultConfigOptions } from '@formkit/vue'
-import { formInputs } from '@sfxcode/formkit-openvue'
+import { createOpenVueFormKitConfig } from '@sfxcode/formkit-openvue'
 
-const config: DefaultConfigOptions = {
-  inputs: formInputs
-}
-
-export default config
+export default createOpenVueFormKitConfig({
+  rules: { myRule },
+  messages: {
+    en: {
+      validation: { myRule: 'Invalid value' }
+    }
+  },
+})
 ```
+
+```ts
+// main.ts
+import { defaultConfig, plugin } from '@formkit/vue'
+import config from './formkit.config'
+
+app.use(plugin, defaultConfig(config))
+```
+
+The previous setup `defaultConfig({ inputs: formInputs })` keeps working unchanged.
 
 ## Usage
 

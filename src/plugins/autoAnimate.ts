@@ -16,7 +16,6 @@ export type AutoAnimateTargets = Record<string, string[]>
 //
 // The attribute value is the key of the element's options, and stays the same on the server and
 // in the browser (a counter would differ between them and fail hydration).
-const DEFAULT_KEY = 'true'
 const optionsByKey = new Map<string, Partial<AutoAnimateOptions>>()
 const attached = new WeakSet<Element>()
 const pendingIds = new Set<string>()
@@ -68,9 +67,17 @@ function observeUntilRendered(): void {
  * arguments, that does not stack animations on an element after inputs are added to it.
  */
 export function createAutoAnimatePlugin(options: Partial<AutoAnimateOptions> = {}, targets: AutoAnimateTargets = {}) {
-  optionsByKey.set(DEFAULT_KEY, options)
-
   return (node: FormKitNode): void => {
+    // Options are keyed by the owning node's id, so every plugin instance keeps its own.
+    const ownKeys = new Set<string>()
+    const setOptions = (key: string, value: Partial<AutoAnimateOptions>) => {
+      ownKeys.add(key)
+      optionsByKey.set(key, value)
+    }
+    node.on('destroying', () => {
+      ownKeys.forEach(key => optionsByKey.delete(key))
+      ownKeys.clear()
+    })
     node.on('created', () => {
       if (typeof node.props.definition?.schema !== 'function')
         return
@@ -89,21 +96,28 @@ export function createAutoAnimatePlugin(options: Partial<AutoAnimateOptions> = {
             return
 
           let key: string | undefined
+          const defaultKey = `${node.props.id}-default`
           const meta = section.meta
           if (meta?.autoAnimate) {
-            key = DEFAULT_KEY
-            if (typeof meta.autoAnimate === 'object') {
-              key = `${node.props.id}-${meta.section ?? 'section'}`
-              optionsByKey.set(key, {
-                ...options,
-                ...meta.autoAnimate,
-              })
-            }
+            const sectionOptions = typeof meta.autoAnimate === 'object'
+              ? meta.autoAnimate as Partial<AutoAnimateOptions>
+              : undefined
+            key = sectionOptions
+              ? `${node.props.id}-${meta.section ?? 'section'}`
+              : defaultKey
+            setOptions(key, sectionOptions
+              ? {
+                  ...options,
+                  ...sectionOptions,
+                }
+              : options)
           }
           else {
             const sectionName = meta?.section
-            if (typeof sectionName === 'string' && (targets.global?.includes(sectionName) || typeTargets.includes(sectionName)))
-              key = DEFAULT_KEY
+            if (typeof sectionName === 'string' && (targets.global?.includes(sectionName) || typeTargets.includes(sectionName))) {
+              key = defaultKey
+              setOptions(key, options)
+            }
           }
           if (key === undefined)
             return

@@ -1,0 +1,101 @@
+import { getNode } from '@formkit/core'
+import { FormKit } from '@formkit/vue'
+import { describe, expect, it } from 'vitest'
+import { createApp, defineComponent, h, nextTick } from 'vue'
+import { createI18n } from 'vue-i18n'
+import { createOpenVueFormKitConfig, formInputs, FormKitOpenVue, formOutputs } from '../src'
+
+function setup(options?: Parameters<typeof createOpenVueFormKitConfig>[0]) {
+  const app = createApp({
+    render: () => null,
+  })
+  app.use(FormKitOpenVue, options)
+  return app
+}
+
+describe('createOpenVueFormKitConfig', () => {
+  it('returns inputs, outputs, plugins and locales', () => {
+    const config = createOpenVueFormKitConfig()
+    expect(Object.keys(config.inputs!)).toEqual(expect.arrayContaining([
+      ...Object.keys(formInputs),
+      ...Object.keys(formOutputs),
+    ]))
+    expect(config.plugins!.length).toBeGreaterThanOrEqual(3)
+    expect(Object.keys(config.locales!)).toEqual(expect.arrayContaining(['de', 'en']))
+    expect(config.locale).toBe('en')
+  })
+
+  it('merges user values over defaults', () => {
+    const custom = { type: 'input' as const, schema: [] }
+    const userPlugin = () => {}
+    const base = createOpenVueFormKitConfig()
+    const config = createOpenVueFormKitConfig({
+      locale: 'de',
+      inputs: { custom: custom as never, formInputText: custom as never },
+      plugins: [userPlugin],
+      config: {
+        rules: {
+          mine: () => true,
+        },
+      },
+      autoAnimate: false,
+    })
+    expect(config.locale).toBe('de')
+    expect(config.inputs!.custom).toBe(custom)
+    expect(config.inputs!.formInputText).toBe(custom)
+    expect(config.inputs!.formSelect).toBe((formInputs as any).formSelect)
+    expect(config.plugins!.at(-1)).toBe(userPlugin)
+    expect(config.plugins!.length).toBe(base.plugins!.length)
+    expect(config.rules!.mine).toBeTypeOf('function')
+  })
+})
+
+describe('formKitOpenVue plugin', () => {
+  it('registers all inputs and outputs and user inputs', async () => {
+    const names = [
+      ...Object.keys(formInputs),
+      ...Object.keys(formOutputs),
+      'extra',
+    ]
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const app = createApp({
+      render: () => h('div', names.map(name => h(FormKit as any, {
+        type: name,
+        id: `n-${name}`,
+        name,
+        value: name === 'formOutputDuration'
+          ? '1h'
+          : undefined,
+      }))),
+    })
+    app.use(FormKitOpenVue, {
+      inputs: {
+        extra: { type: 'input', schema: [] } as never,
+      },
+    })
+    app.use(createI18n({
+      legacy: false,
+      locale: 'en',
+      missingWarn: false,
+      fallbackWarn: false,
+    }))
+    app.component('Button', defineComponent({
+      render: () => null,
+    }))
+    app.mount(el)
+    await nextTick()
+    for (const name of names) {
+      const node = getNode(`n-${name}`)
+      expect(node, name).toBeTruthy()
+      expect(node!.props.type).toBe(name)
+      expect(node!.props.definition, name).toBeTruthy()
+    }
+    app.unmount()
+    el.remove()
+  })
+
+  it('is installable without options', () => {
+    expect(() => setup()).not.toThrow()
+  })
+})

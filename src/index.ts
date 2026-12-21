@@ -32,11 +32,14 @@ import type { TreeSelectProps } from 'openvue/treeselect'
 import { FormKitDataEdit, FormKitDataView } from './components'
 import { useFormInputs, useFormKitRepeater, useFormKitSchema, useInputEditor, useInputEditorSchema } from './composables'
 import { formInputs, formOutputs } from './definitions'
+import { createOpenVueFormKitConfig, FormKitOpenVue } from './plugins'
 
 export {
+  createOpenVueFormKitConfig,
   formInputs,
   FormKitDataEdit,
   FormKitDataView,
+  FormKitOpenVue,
   formOutputs,
   useFormInputs,
   useFormKitRepeater,
@@ -44,6 +47,8 @@ export {
   useInputEditor,
   useInputEditorSchema,
 }
+
+export type { FormKitOpenVueOptions } from './plugins'
 
 /**
  * Keeps all slots from 1st argument, add any slots from 2nd type which do not collide with the 1st's names.
