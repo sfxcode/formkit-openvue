@@ -25,6 +25,7 @@ export default defineConfig({
     sidebar: {
       '/guide/': sidebarGuide(),
       '/advanced/': sidebarGuide(),
+      '/nuxt/': sidebarGuide(),
       '/config/': sidebarConfig(),
     },
   },
@@ -46,6 +47,7 @@ function nav() {
   return [
     { text: 'Guide', link: '/guide/', activeMatch: '/guide/' },
     { text: 'Advanced', link: '/advanced/', activeMatch: '/advanced/' },
+    { text: 'Nuxt', link: '/nuxt/', activeMatch: '/nuxt/' },
     { text: 'Components', link: '/component/', activeMatch: '/component/' },
     {
       text: 'Playground',
@@ -108,6 +110,18 @@ function sidebarGuide() {
         { text: 'Schema', link: '/advanced/schema' },
         { text: 'Plugins', link: '/advanced/plugins' },
         { text: 'I18n', link: '/advanced/i18n' },
+      ],
+    },
+    {
+      text: 'Nuxt',
+      collapsible: true,
+      items: [
+        { text: 'Overview', link: '/nuxt/' },
+        { text: 'Installation', link: '/nuxt/installation' },
+        { text: 'Options', link: '/nuxt/options' },
+        { text: 'I18n', link: '/nuxt/i18n' },
+        { text: 'Custom inputs and plugins', link: '/nuxt/custom' },
+        { text: 'SSR and requirements', link: '/nuxt/ssr' },
       ],
     },
     ...sidebarComponent(),
