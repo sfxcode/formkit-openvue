@@ -10,7 +10,7 @@ const modulesLine = 'modules: [\'@openvue/nuxt-module\', \'@sfxcode/nuxt-openvue
 const inputsOption = 'inputs: { counter: \'~/formkit/counter\' }'
 const pluginsOption = 'plugins: [\'~/formkit/trimPlugin\']'
 const counterExcerpt = 'export default createInput(Counter) // an OpenVue Button'
-const pluginExcerpt = 'node.hook.input((value, next) => next(value.trim()))'
+const pluginExcerpt = 'node.hook.input((value, next) => next(node.isCreated ? value : value.trim()))'
 const optionsCode = `formkitOpenVue: {
   locales: ['de', 'en', 'fr'],
   locale: 'en',

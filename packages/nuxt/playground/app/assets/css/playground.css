@@ -23,7 +23,7 @@ body { margin: 0; }
 .playground h2,
 .playground h3 { line-height: 1.2; margin: 0; }
 .playground h2 { font-size: 1.5rem; }
-.playground a { color: var(--p-primary-color); }
+.playground a:not(.p-button) { color: var(--p-primary-color); }
 .playground p { margin: 0; }
 .playground .muted { color: var(--p-text-muted-color); font-size: 0.9rem; }
 
