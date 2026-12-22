@@ -50,7 +50,8 @@
   },
   "peerDependencies": {
     "@openvue/nuxt-module": "^1.2.0",
-    "nuxt": ">=4.0.0"
+    "nuxt": ">=4.0.0",
+    "vue": "^3.5.0"
   },
   "dependencies": {
     "@formkit/addons": "^2.10.0",

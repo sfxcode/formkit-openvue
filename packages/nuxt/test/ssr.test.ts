@@ -17,4 +17,28 @@ describe('ssr without a formkit.config.ts', async () => {
     expect(html).toContain('data-type="formRepeater"')
     expect(html).toContain('Ada')
   })
+
+  it('renders the custom input from the `inputs` option', async () => {
+    expect(await $fetch<string>('/')).toContain('data-type="counter"')
+  })
+
+  it('applies the custom plugin from the `plugins` option (trim)', async () => {
+    const html = await $fetch<string>('/')
+    expect(html).toContain('value="Ada"')
+    expect(html).not.toContain('value="  Ada  "')
+  })
+
+  it('uses the configured locale (fr)', async () => {
+    expect(await $fetch<string>('/')).toContain('Valider')
+  })
+
+  it('generates the same input ids on every request', async () => {
+    const ids = (html: string) => [
+      ...html.matchAll(/\bid="(input_\d+)"/g),
+    ].map(match => match[1])
+    const first = ids(await $fetch<string>('/'))
+    const second = ids(await $fetch<string>('/'))
+    expect(first.length).toBeGreaterThan(0)
+    expect(second).toEqual(first)
+  })
 })

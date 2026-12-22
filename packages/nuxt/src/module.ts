@@ -2,12 +2,13 @@ import type { NuxtModule } from '@nuxt/schema'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { addComponent, addImports, addPlugin, createResolver, defineNuxtModule, resolvePath, useLogger } from '@nuxt/kit'
+import { addComponent, addImports, addPlugin, createResolver, defineNuxtModule, hasNuxtModule, resolvePath, useLogger } from '@nuxt/kit'
 import { formKitConfigSource } from './formkit-config-source'
 import { formKitComponents, libraryComponents, publicComposables } from './public-api'
 import { findUserFormKitConfig } from './user-config'
 
 const LIBRARY = '@sfxcode/formkit-openvue'
+const SELF = '@sfxcode/formkit-openvue-nuxt'
 
 export interface ModuleOptions {
   /**
@@ -83,25 +84,32 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
     const resolver = createResolver(import.meta.url)
     const logger = useLogger('formkit-openvue')
 
-    // The library resolves from this module, whatever the consumer hoists.
-    const libraryPath = fileURLToPath(import.meta.resolve(LIBRARY))
+    if (hasNuxtModule('@formkit/nuxt', nuxt)) {
+      logger.error('`@formkit/nuxt` is installed next to @sfxcode/formkit-openvue-nuxt. This module installs FormKit itself (and registers FormKit and FormKitSchema): remove `@formkit/nuxt` from `modules`, the module is skipped.')
+      return
+    }
+
+    // Checked once all modules are installed, so the order in `modules` does not matter.
+    nuxt.hook('modules:done', () => {
+      if (!hasNuxtModule('@openvue/nuxt-module', nuxt))
+        logger.warn('`@openvue/nuxt-module` is not installed: add it to `modules` (the OpenVue components, theme and the PrimeVue-style config the inputs render with come from it).')
+    })
+
+    // Resolved from this module, whatever the consumer hoists.
+    const resolveFromHere = (name: string) => fileURLToPath(import.meta.resolve(name))
+    const libraryPath = resolveFromHere(LIBRARY)
+    const formKitVuePath = resolveFromHere('@formkit/vue')
 
     // The library ships `.vue` sources and imports `openvue` subpaths: bundle it instead of leaving it to Node (SSR).
     nuxt.options.build.transpile.push(LIBRARY)
-    nuxt.options.vite.ssr = {
-      ...nuxt.options.vite.ssr,
-      noExternal: [
-        ...((nuxt.options.vite.ssr?.noExternal as string[] | undefined) ?? []),
-        LIBRARY,
-      ],
-    }
+    // Nested form: resolved from this package, so a hoisting-free install finds them.
     nuxt.options.vite.optimizeDeps = {
       ...nuxt.options.vite.optimizeDeps,
       include: [
         ...(nuxt.options.vite.optimizeDeps?.include ?? []),
-        '@formkit/vue',
-        '@formkit/inputs',
-        '@formkit/addons',
+        `${SELF} > @formkit/vue`,
+        `${SELF} > @formkit/addons`,
+        `${SELF} > @formkit/vue > @formkit/inputs`,
       ],
     }
 
@@ -156,17 +164,18 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
     nuxt.options.runtimeConfig.public.formkitOpenVue = {
       ...(nuxt.options.runtimeConfig.public.formkitOpenVue as Record<string, unknown> | undefined),
       autoRegister: options.autoRegister ?? true,
+      locale: options.locale ?? 'en',
     }
 
     addPlugin(resolver.resolve('./runtime/plugin'))
 
     for (const name of formKitComponents)
-      addComponent({ name, export: name, filePath: '@formkit/vue' })
+      addComponent({ name, export: name, filePath: formKitVuePath })
     for (const name of libraryComponents)
-      addComponent({ name, export: name, filePath: LIBRARY })
+      addComponent({ name, export: name, filePath: libraryPath })
 
     // Only the public composables, the library's internals stay out of the auto-imports.
-    addImports(publicComposables.map(name => ({ name, from: LIBRARY })))
+    addImports(publicComposables.map(name => ({ name, from: libraryPath })))
 
     if (options.css) {
       // absolute, so they resolve whatever the consumer's package manager hoists

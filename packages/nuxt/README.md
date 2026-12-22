@@ -53,7 +53,7 @@ formkitOpenVue: {
 
 ## formkit.config.ts
 
-You do not need one. If `formkit.config.ts` exists in the project root it is merged over the defaults: `inputs`, `rules`, `config` and `icons` are merged (yours win), `locales` and `messages` per locale and section, `plugins` are appended, every other option is yours. It may export an object or a function. `createOpenVueFormKitConfig()` is not needed inside it.
+You do not need one. If `formkit.config.ts` exists in the project root it is merged over the defaults: `inputs`, `rules`, `config` and `icons` are merged (yours win), `locales` and `messages` per locale and section, `plugins` are appended, every other option is yours. It may export an object or a function. **Do not wrap `createOpenVueFormKitConfig()` in it**: wrapping is unnecessary (the module already does it) and harmful (plugins would be installed twice; shared plugins are de-duplicated by identity, but your copy of the library options would still override the module options). `autoAnimate` and `diagnostics` are module options and are ignored (with a dev warning) in `formkit.config.ts`. `null` or `undefined` locale entries are skipped, they never remove a built-in locale.
 
 ## SSR
 
@@ -61,7 +61,11 @@ The module adds `@sfxcode/formkit-openvue` to `build.transpile` and Vite's `ssr.
 
 ## Why not `@formkit/nuxt`?
 
-`@formkit/nuxt` is not used: this module installs FormKit's Vue plugin (`@formkit/vue`) itself in a runtime plugin. It needs no extra module, and its dependency tree currently fails this repository's `trustPolicy: no-downgrade` (`chokidar@4.0.3`). `FormKit` and `FormKitSchema` are registered as components by this module, so do not add `@formkit/nuxt` alongside it.
+`@formkit/nuxt` is not used: this module installs FormKit's Vue plugin (`@formkit/vue`) itself in a runtime plugin. It needs no extra module, and its dependency tree currently fails this repository's `trustPolicy: no-downgrade` (`chokidar@4.0.3`). `FormKit` and `FormKitSchema` are registered as components by this module, so do not add `@formkit/nuxt` alongside it: the module logs an error and skips itself when it finds it.
+
+## Requirements
+
+`@openvue/nuxt-module` must be in `modules` (the module warns when it is missing) and `vue` is a peer dependency. FormKit's generated input ids are reset after every server render, so they are identical between requests.
 
 ## Develop
 

@@ -25,8 +25,12 @@ export interface FormKitConfigSourceOptions {
 // Import specifiers use forward slashes on every platform.
 const specifier = (path: string) => JSON.stringify(path.replaceAll('\\', '/'))
 
+// A `@formkit/i18n` locale name (`fr`, `zh-TW`) and the named export for it (`fr`, `zhTW`).
+const localeName = /^[a-z]{2,3}(?:-[A-Za-z0-9]+)*$/
+const localeExport = (name: string) => name.replace(/-([A-Z0-9])/gi, (_, char: string) => char.toUpperCase())
+
 export function formKitConfigSource(options: FormKitConfigSourceOptions): string {
-  const locales = (options.locales ?? []).filter(name => name !== 'en' && name !== 'de')
+  const locales = (options.locales ?? []).filter(name => name !== 'en' && name !== 'de' && localeName.test(name))
   const inputEntries = Object.entries(options.inputs ?? {})
   const plugins = options.plugins ?? []
 
@@ -38,7 +42,7 @@ export function formKitConfigSource(options: FormKitConfigSourceOptions): string
   if (options.diagnostics !== undefined)
     args.push(`diagnostics: ${JSON.stringify(options.diagnostics)}`)
   if (locales.length && options.i18nPath)
-    args.push(`locales: Object.fromEntries(${JSON.stringify(locales)}.map(name => [name, i18nLocales[name]]).filter(([, locale]) => locale))`)
+    args.push(`locales: { ${locales.map((name, index) => `${JSON.stringify(name)}: ownLocale${index}`).join(', ')} }`)
   if (inputEntries.length)
     args.push(`inputs: { ${inputEntries.map(([name], index) => `${JSON.stringify(name)}: ownInput${index}`).join(', ')} }`)
   if (plugins.length)
@@ -48,7 +52,7 @@ export function formKitConfigSource(options: FormKitConfigSourceOptions): string
     ...inputEntries.map(([, path], index) => `import ownInput${index} from ${specifier(path)}`),
     ...plugins.map((path, index) => `import ownPlugin${index} from ${specifier(path)}`),
     locales.length && options.i18nPath
-      ? `import { locales as i18nLocales } from ${specifier(options.i18nPath)}`
+      ? `import { ${locales.map((name, index) => `${localeExport(name)} as ownLocale${index}`).join(', ')} } from ${specifier(options.i18nPath)}`
       : '',
     `import { createOpenVueFormKitConfig } from ${specifier(options.libraryPath)}`,
     `import { mergeFormKitConfig } from ${specifier(options.mergePath)}`,

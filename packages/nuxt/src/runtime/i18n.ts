@@ -32,9 +32,9 @@ const dates = {
  * The vue-i18n instance the output inputs (`formOutputText`, `formOutputNumber`, ...) need when the app has none
  * (`@nuxtjs/i18n` or its own). Carries the named number and date formats the outputs use.
  */
-export function createFallbackI18n() {
+export function createFallbackI18n(locale = 'en') {
   return createI18n({
-    locale: 'en',
+    locale,
     fallbackLocale: 'en',
     legacy: false,
     messages: {

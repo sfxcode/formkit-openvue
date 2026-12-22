@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // the public composables (useFormKitSchema, useFormInputs, ...) are auto-imported
 const data = ref({
-  name: 'Ada',
+  name: '  Ada  ', // the trim plugin cleans it
   email: '',
   newsletter: true,
   role: 'dev',
@@ -47,7 +47,7 @@ const schema = [
 <template>
   <main>
     <h1>formkit-openvue-nuxt</h1>
-    <FormKit v-model="data" type="form" :actions="false">
+    <FormKit v-model="data" type="form">
       <FormKitSchema :schema="schema" :data="data" />
     </FormKit>
     <FormKit type="formOutputText" label="Name (output)" :value="data.name" />

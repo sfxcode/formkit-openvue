@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it, vi } from 'vitest'
 import { formKitConfigSource } from '../src/formkit-config-source'
 import { publicComposables } from '../src/public-api'
+import { createFallbackI18n } from '../src/runtime/i18n'
 import { mergeFormKitConfig } from '../src/runtime/mergeConfig'
 import { findUserFormKitConfig } from '../src/user-config'
 
@@ -55,6 +59,84 @@ describe('mergeFormKitConfig', () => {
     })
   })
 
+  it('skips undefined and null locale entries, they never wipe a locale', () => {
+    const merged = mergeFormKitConfig(
+      {
+        locales: {
+          en: {
+            ui: { add: 'Add' },
+          },
+          de: {
+            ui: { add: 'Neu' },
+          },
+        },
+      },
+      {
+        locales: {
+          en: undefined,
+          de: null,
+          fr: undefined,
+          zh: {
+            ui: { add: 'x' },
+          },
+        },
+      },
+    )
+    expect(merged.locales).toEqual({
+      en: {
+        ui: { add: 'Add' },
+      },
+      de: {
+        ui: { add: 'Neu' },
+      },
+      zh: {
+        ui: { add: 'x' },
+      },
+    })
+  })
+
+  it('merges messages per locale and section', () => {
+    const merged = mergeFormKitConfig(
+      {
+        messages: {
+          en: {
+            validation: { required: 'R', email: 'E' },
+          },
+        },
+      },
+      {
+        messages: {
+          en: {
+            validation: { required: 'Req' },
+          },
+          de: undefined,
+        },
+      },
+    )
+    expect(merged.messages).toEqual({
+      en: {
+        validation: { required: 'Req', email: 'E' },
+      },
+    })
+  })
+
+  it('de-duplicates plugins by identity', () => {
+    const shared = () => {}
+    const own = () => {}
+    expect(mergeFormKitConfig({
+      plugins: [shared],
+    }, {
+      plugins: [shared, own],
+    }).plugins).toEqual([shared, own])
+  })
+
+  it('warns about library-only options in a user config', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mergeFormKitConfig({}, { autoAnimate: false, diagnostics: true })
+    expect(warn).toHaveBeenCalledTimes(2)
+    warn.mockRestore()
+  })
+
   it('lets other options of the consumer replace ours and ignores undefined', () => {
     expect(mergeFormKitConfig({ locale: 'en' }, { locale: 'de', theme: undefined })).toEqual({ locale: 'de' })
   })
@@ -98,9 +180,53 @@ describe('formKitConfigSource', () => {
     expect(source).toContain('locale: "fr"')
     expect(source).toContain('autoAnimate: false')
     expect(source).toContain('diagnostics: false')
-    expect(source).toContain('["fr"].map')
+    expect(source).toContain('import { fr as ownLocale0 } from "/i18n.js"')
+    expect(source).toContain('locales: { "fr": ownLocale0 }')
+    expect(source).not.toContain('Object.fromEntries')
     expect(source).toContain('"counter": ownInput0')
     expect(source).toContain('typeof userConfig === \'function\'')
+  })
+})
+
+describe('createFallbackI18n', () => {
+  it('uses the configured locale, en by default', () => {
+    expect(createFallbackI18n('de').global.locale.value).toBe('de')
+    expect(createFallbackI18n('fr').global.locale.value).toBe('fr')
+    expect(createFallbackI18n().global.locale.value).toBe('en')
+  })
+})
+
+describe('generated module', () => {
+  it('evaluates to the merged config', async () => {
+    // inside the package, so vite handles the imports of the generated file
+    const dir = fileURLToPath(new URL('./.generated/', import.meta.url))
+    mkdirSync(dir, { recursive: true })
+    try {
+      writeFileSync(join(dir, 'lib.mjs'), 'export const createOpenVueFormKitConfig = options => ({ plugins: [], locales: { en: { ui: { add: "Add" } } }, options })')
+      writeFileSync(join(dir, 'user.mjs'), 'export default () => ({ locales: { en: undefined }, plugins: [] })')
+      writeFileSync(join(dir, 'i18n.mjs'), 'export const fr = { ui: { add: "Ajouter" } }')
+      writeFileSync(join(dir, 'config.mjs'), formKitConfigSource({
+        libraryPath: join(dir, 'lib.mjs'),
+        mergePath: fileURLToPath(new URL('../src/runtime/mergeConfig.ts', import.meta.url)),
+        userConfig: join(dir, 'user.mjs'),
+        i18nPath: join(dir, 'i18n.mjs'),
+        locales: ['fr'],
+        locale: 'fr',
+      }))
+      const config = (await import(/* @vite-ignore */ join(dir, 'config.mjs'))).default()
+      expect(config.options.locale).toBe('fr')
+      expect(config.options.locales).toEqual({
+        fr: {
+          ui: { add: 'Ajouter' },
+        },
+      })
+      expect(config.locales.en).toEqual({
+        ui: { add: 'Add' },
+      })
+    }
+    finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })
 

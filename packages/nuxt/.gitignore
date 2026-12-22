@@ -7,3 +7,4 @@ dist
 .cache
 playground/.nuxt
 playground/.output
+test/.generated
