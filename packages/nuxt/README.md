@@ -1,11 +1,11 @@
-# @sfxcode/formkit-openvue-nuxt
+# @sfxcode/nuxt-openvue-formkit
 
 Nuxt module for [`@sfxcode/formkit-openvue`](https://github.com/sfxcode/formkit-openvue): FormKit with the OpenVue inputs and outputs, **without a `formkit.config.ts`**.
 
 ## Install
 
 ```bash
-pnpm add @sfxcode/formkit-openvue-nuxt @openvue/nuxt-module @openvue/themes openvue
+pnpm add @sfxcode/nuxt-openvue-formkit @openvue/nuxt-module @openvue/themes openvue
 ```
 
 `@openvue/nuxt-module` (OpenVue's own Nuxt module, theme and component setup) is a prerequisite and is not installed for you. Its config key is `primevue`.
@@ -15,7 +15,7 @@ pnpm add @sfxcode/formkit-openvue-nuxt @openvue/nuxt-module @openvue/themes open
 import Aura from '@openvue/themes/aura'
 
 export default defineNuxtConfig({
-  modules: ['@openvue/nuxt-module', '@sfxcode/formkit-openvue-nuxt'],
+  modules: ['@openvue/nuxt-module', '@sfxcode/nuxt-openvue-formkit'],
 
   primevue: {
     options: { theme: { preset: Aura } },

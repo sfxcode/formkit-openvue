@@ -1,5 +1,5 @@
 {
-  "name": "@sfxcode/formkit-openvue-nuxt",
+  "name": "@sfxcode/nuxt-openvue-formkit",
   "type": "module",
   "version": "0.1.0",
   "description": "Nuxt module for @sfxcode/formkit-openvue: FormKit with OpenVue inputs and outputs, zero config",

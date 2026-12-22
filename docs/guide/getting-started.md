@@ -98,11 +98,11 @@ export default defineNuxtConfig({
 
 ### Nuxt
 
-For Nuxt 4 use the module `@sfxcode/formkit-openvue-nuxt` (see `packages/nuxt` in the repository). With `@openvue/nuxt-module` it needs no `formkit.config.ts`:
+For Nuxt 4 use the module `@sfxcode/nuxt-openvue-formkit` (see `packages/nuxt` in the repository). With `@openvue/nuxt-module` it needs no `formkit.config.ts`:
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['@openvue/nuxt-module', '@sfxcode/formkit-openvue-nuxt'],
+  modules: ['@openvue/nuxt-module', '@sfxcode/nuxt-openvue-formkit'],
 })
 ```
 

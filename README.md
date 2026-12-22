@@ -122,11 +122,11 @@ See [Usage](#usage) for outputs, i18n and more configuration.
 
 ## Nuxt
 
-For Nuxt 4 use the [Nuxt module](https://github.com/sfxcode/formkit-openvue/tree/main/packages/nuxt) `@sfxcode/formkit-openvue-nuxt`: add it (and `@openvue/nuxt-module`) to `modules` and FormKit, all inputs and outputs, the styles and SSR support work without a `formkit.config.ts`.
+For Nuxt 4 use the [Nuxt module](https://github.com/sfxcode/formkit-openvue/tree/main/packages/nuxt) `@sfxcode/nuxt-openvue-formkit`: add it (and `@openvue/nuxt-module`) to `modules` and FormKit, all inputs and outputs, the styles and SSR support work without a `formkit.config.ts`.
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['@openvue/nuxt-module', '@sfxcode/formkit-openvue-nuxt'],
+  modules: ['@openvue/nuxt-module', '@sfxcode/nuxt-openvue-formkit'],
 })
 ```
 

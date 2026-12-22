@@ -76,9 +76,9 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "coverage": "vitest run --coverage",
-    "nuxt:build": "pnpm --filter @sfxcode/formkit-openvue-nuxt build",
-    "nuxt:dev": "pnpm --filter @sfxcode/formkit-openvue-nuxt dev",
-    "nuxt:test": "pnpm --filter @sfxcode/formkit-openvue-nuxt test"
+    "nuxt:build": "pnpm --filter @sfxcode/nuxt-openvue-formkit build",
+    "nuxt:dev": "pnpm --filter @sfxcode/nuxt-openvue-formkit dev",
+    "nuxt:test": "pnpm --filter @sfxcode/nuxt-openvue-formkit test"
   },
   "peerDependencies": {
     "openvue": "^1.2.0",

@@ -8,7 +8,7 @@ import { formKitComponents, libraryComponents, publicComposables } from './publi
 import { findUserFormKitConfig } from './user-config'
 
 const LIBRARY = '@sfxcode/formkit-openvue'
-const SELF = '@sfxcode/formkit-openvue-nuxt'
+const SELF = '@sfxcode/nuxt-openvue-formkit'
 
 export interface ModuleOptions {
   /**
@@ -79,7 +79,7 @@ interface ModuleNuxt { options: { rootDir: string, buildDir: string, formkitOpen
 
 const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   meta: {
-    name: 'formkit-openvue',
+    name: '@sfxcode/nuxt-openvue-formkit',
     configKey: 'formkitOpenVue',
     compatibility: { nuxt: '>=4.0.0' },
   },
@@ -99,7 +99,7 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
     const logger = useLogger('formkit-openvue')
 
     if (hasNuxtModule('@formkit/nuxt', nuxt)) {
-      logger.error('`@formkit/nuxt` is installed next to @sfxcode/formkit-openvue-nuxt. This module installs FormKit itself (and registers FormKit and FormKitSchema): remove `@formkit/nuxt` from `modules`, the module is skipped.')
+      logger.error('`@formkit/nuxt` is installed next to @sfxcode/nuxt-openvue-formkit. This module installs FormKit itself (and registers FormKit and FormKitSchema): remove `@formkit/nuxt` from `modules`, the module is skipped.')
       return
     }
 

@@ -46,7 +46,7 @@ const schema = [
 
 <template>
   <main>
-    <h1>formkit-openvue-nuxt</h1>
+    <h1>nuxt-openvue-formkit</h1>
     <FormKit v-model="data" type="form">
       <FormKitSchema :schema="schema" :data="data" />
     </FormKit>
