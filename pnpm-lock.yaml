@@ -157,7 +157,7 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       '@sfxcode/formkit-openvue':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../..
       vue-i18n:
         specifier: ^11.5.3
