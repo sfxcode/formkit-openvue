@@ -7,7 +7,7 @@ import { createMultiStepPlugin } from '@formkit/addons'
 import { de, en } from '@formkit/i18n'
 import { defaultConfig, plugin } from '@formkit/vue'
 import { formInputs, formOutputs } from '../definitions'
-import { diagnosticsPlugin, setDiagnostics, warnUnknownOptions } from '../utils/diagnostics'
+import { diagnosticsPlugin, isDev, setDiagnostics, warnUnknownOptions } from '../utils/diagnostics'
 import { addFormAsteriskPlugin } from './asterisk'
 import { createAutoAnimatePlugin } from './autoAnimate'
 
@@ -31,8 +31,8 @@ export interface FormKitOpenVueOptions extends DefaultConfigOptions {
   plugins?: FormKitPlugin[]
   /** Dev-only console warnings for silent no-ops (unregistered input type, unknown option, ...). Default `true`. */
   diagnostics?: boolean
-  /** Remaining FormKit default config options (rules, messages, ...), wins over defaults. */
-  config?: DefaultConfigOptions
+  /** FormKit node config (rootClasses, classes, validationVisibility, delimiter, ...), forwarded unchanged like `defaultConfig({ config })`. */
+  config?: DefaultConfigOptions['config']
 }
 
 const defaultAutoAnimateOptions: Partial<AutoAnimateOptions> = { duration: 250, easing: 'ease-in-out' }
@@ -47,7 +47,7 @@ const defaultAutoAnimateTargets: AutoAnimateTargets = {
  * User values are merged over the defaults.
  */
 export function createOpenVueFormKitConfig(overrides: FormKitOpenVueOptions = {}): DefaultConfigOptions {
-  const { locales, locale, autoAnimate = true, inputs, plugins, config, diagnostics = true, ...rest } = overrides
+  const { locales, locale, autoAnimate = true, inputs, plugins, diagnostics = true, ...rest } = overrides
   setDiagnostics(diagnostics)
   warnUnknownOptions(overrides)
 
@@ -68,33 +68,27 @@ export function createOpenVueFormKitConfig(overrides: FormKitOpenVueOptions = {}
     ))
   }
   defaultPlugins.push(addFormAsteriskPlugin, createMultiStepPlugin())
-  if (import.meta.env.DEV && diagnostics)
+  if (isDev() && diagnostics)
     defaultPlugins.push(diagnosticsPlugin)
-
-  const { plugins: configPlugins, inputs: configInputs, locales: configLocales, ...configRest } = config ?? {}
 
   return {
     locale: 'en',
     ...rest,
-    ...configRest,
     ...(locale
       ? { locale }
       : {}),
     locales: {
       de,
       en,
-      ...configLocales,
       ...locales,
     },
     inputs: {
       ...formInputs,
       ...formOutputs,
-      ...configInputs,
       ...inputs,
     },
     plugins: [
       ...defaultPlugins,
-      ...(configPlugins ?? []),
       ...(plugins ?? []),
     ],
   }

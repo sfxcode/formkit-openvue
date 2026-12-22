@@ -3,7 +3,7 @@ import { FormKit } from '@formkit/vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick } from 'vue'
 import { FormKitOpenVue } from '../src'
-import { resetDiagnostics } from '../src/utils/diagnostics'
+import { isDev, resetDiagnostics } from '../src/utils/diagnostics'
 
 async function mountWith(type: string, options?: FormKitOpenVueOptions) {
   const app = createApp(defineComponent({
@@ -44,6 +44,29 @@ describe('diagnostics', () => {
       render: () => null,
     }).use(FormKitOpenVue, { autoanimate: false } as any)
     expect(messages().some((m: string) => m.includes('"autoanimate"'))).toBe(true)
+  })
+
+  it('warns that node config belongs under config', () => {
+    createApp({
+      render: () => null,
+    }).use(FormKitOpenVue, {
+      rootClasses: () => ({}),
+    } as any)
+    expect(messages().some((m: string) => m.includes('"rootClasses"'))).toBe(true)
+  })
+
+  it('does not throw and disables diagnostics when process is undefined', () => {
+    vi.stubGlobal('process', undefined)
+    try {
+      expect(isDev()).toBe(false)
+      expect(() => createApp({
+        render: () => null,
+      }).use(FormKitOpenVue, { autoanimate: 1 } as any)).not.toThrow()
+    }
+    finally {
+      vi.unstubAllGlobals()
+    }
+    expect(isDev()).toBe(true)
   })
 
   it('is silent when diagnostics is false', async () => {

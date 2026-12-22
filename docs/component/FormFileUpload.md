@@ -5,7 +5,7 @@ A FormKit wrapper for OpenVue's FileUpload component with upload progress, file 
 ## Usage
 ```vue
 <script setup>
-import { createXhrUploader } from 'formkit-openvue'
+import { createXhrUploader } from '@sfxcode/formkit-openvue'
 
 const upload = createXhrUploader('/api/upload')
 </script>
@@ -45,17 +45,14 @@ Sizes accept bytes or a `b|kb|mb|gb` suffix. An invalid limit (`maxFileSize:5M`)
 They are not registered by default. Add them through the plugin options:
 
 ```ts
-import { fileRuleMessages, fileRules, FormKitOpenVue } from 'formkit-openvue'
+import { fileRuleMessages, fileRules, FormKitOpenVue } from '@sfxcode/formkit-openvue'
 
 app.use(FormKitOpenVue, {
-  config: { rules: fileRules },
-  locales: {
-    en: { validation: fileRuleMessages.en.validation },
-    de: { validation: fileRuleMessages.de.validation },
-  },
+  rules: fileRules,
+  messages: fileRuleMessages, // deep-extends the built-in locales, existing messages are kept
 })
 ```
 
-Custom messages of the same locale: spread both, e.g. `validation: { ...fileRuleMessages.en.validation, maxFiles: () => 'Too many' }`.
+Custom messages: override single keys, e.g. `messages: { en: { validation: { maxFiles: () => 'Too many' } } }` (merge it over `fileRuleMessages` yourself if you need both).
 
 See [OpenVue FileUpload docs](https://openvue.dev/fileupload) for more details.

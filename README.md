@@ -143,7 +143,8 @@ app.use(FormKitOpenVue, {
   inputs: { myInput },             // your own FormKit inputs
   plugins: [myPlugin],             // appended to the default plugins
   diagnostics: false,              // dev-only warnings for silent no-ops (default true)
-  rules: { myRule },               // any other FormKit config option (or use `config: {...}`)
+  rules: { myRule },               // any other FormKit defaultConfig option (messages, iconLoader, theme, ...)
+  config: { rootClasses },         // FormKit node config, same as `defaultConfig({ config })`
 })
 ```
 

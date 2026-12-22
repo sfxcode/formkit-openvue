@@ -1,5 +1,5 @@
 import { getNode } from '@formkit/core'
-import { FormKit } from '@formkit/vue'
+import { defaultConfig, FormKit } from '@formkit/vue'
 import OpenVue from 'openvue/config'
 import { describe, expect, it } from 'vitest'
 import { createApp, defineComponent, h, nextTick } from 'vue'
@@ -34,10 +34,8 @@ describe('createOpenVueFormKitConfig', () => {
       locale: 'de',
       inputs: { custom: custom as never, formInputText: custom as never },
       plugins: [userPlugin],
-      config: {
-        rules: {
-          mine: () => true,
-        },
+      rules: {
+        mine: () => true,
       },
       autoAnimate: false,
     })
@@ -48,6 +46,18 @@ describe('createOpenVueFormKitConfig', () => {
     expect(config.plugins!.at(-1)).toBe(userPlugin)
     expect(config.plugins!.length).toBe(base.plugins!.length)
     expect(config.rules!.mine).toBeTypeOf('function')
+  })
+
+  it('forwards FormKit node config unchanged', () => {
+    const rootClasses = () => ({})
+    const config = createOpenVueFormKitConfig({
+      config: { rootClasses, validationVisibility: 'live' },
+    })
+    expect(config.config).toEqual({ rootClasses, validationVisibility: 'live' })
+    expect(config.rootClasses).toBeUndefined()
+    const resolved = defaultConfig(config)
+    expect(resolved.config!.rootClasses).toBe(rootClasses)
+    expect(resolved.config!.validationVisibility).toBe('live')
   })
 })
 

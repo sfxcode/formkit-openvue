@@ -91,7 +91,7 @@ function sizeOf({ args }: MessageContext) {
     : formatFileSize(bytes)
 }
 
-/** Messages for `fileRules`, per locale. Merge into FormKitOpenVue options: `config: { rules: fileRules, messages: fileRuleMessages }`. */
+/** Messages for `fileRules`, per locale. Pass as `messages` (deep-extends the built-in locales) next to `rules: fileRules` in the FormKitOpenVue options. */
 export const fileRuleMessages = {
   en: {
     validation: {

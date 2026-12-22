@@ -34,7 +34,8 @@ app.use(FormKitOpenVue, {
   }, // or false to disable
   inputs: { myInput }, // your own FormKit inputs
   plugins: [myPlugin], // appended to the default plugins
-  rules: { myRule }, // any other FormKit config option (or use `config: {...}`)
+  rules: { myRule }, // any other FormKit defaultConfig option (messages, iconLoader, theme, ...)
+  config: { rootClasses }, // FormKit node config, same as `defaultConfig({ config })`
 })
 ```
 
