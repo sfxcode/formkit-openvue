@@ -5,8 +5,11 @@ import type { PropType } from 'vue'
 import { FormKit, FormKitSchema } from '@formkit/vue'
 import { ref, watch } from 'vue'
 import { clonePlain } from '../utils/clonePlain'
+import { columnsFormClass, isValidColumns } from '../utils/columnsClass'
 import { isEqual } from '../utils/isEqual'
 import FormKitDataDebug from './FormKitDataDebug.vue'
+
+defineOptions({ inheritAttrs: false })
 
 const props = defineProps({
   data: {
@@ -20,6 +23,12 @@ const props = defineProps({
   formClass: {
     type: String,
     default: '',
+  },
+  // opt-in responsive grid (1-4 columns) that follows the component's own width (container query)
+  columns: {
+    type: Number as PropType<1 | 2 | 3 | 4>,
+    default: undefined,
+    validator: isValidColumns,
   },
   debugData: {
     type: Boolean,
@@ -53,18 +62,21 @@ if (props.data) {
 </script>
 
 <template>
-  <FormKit
-    v-model="formData"
-    :actions="false"
-    :form-class="`p-formkit-data-view ${formClass}`"
-    class="p-formkit-data-view"
-    type="form"
-  >
-    <FormKitSchema v-if="schema" :schema="formSchema" :data="formData" />
-    <slot />
-    <FormKitDataDebug v-if="debugData" :data="formData" header="Debug Mode - Data" />
-    <FormKitDataDebug v-if="debugSchema" :data="formSchema" header="Debug Mode - Schema" />
-  </FormKit>
+  <div :class="columns ? 'p-formkit-columns-container' : 'p-formkit-contents'">
+    <FormKit
+      v-bind="$attrs"
+      v-model="formData"
+      :actions="false"
+      :form-class="`p-formkit-data-view ${columnsFormClass(columns)} ${formClass}`.replace(/\s+/g, ' ').trim()"
+      class="p-formkit-data-view"
+      type="form"
+    >
+      <FormKitSchema v-if="schema" :schema="formSchema" :data="formData" />
+      <slot />
+      <FormKitDataDebug v-if="debugData" :data="formData" header="Debug Mode - Data" />
+      <FormKitDataDebug v-if="debugSchema" :data="formSchema" header="Debug Mode - Schema" />
+    </FormKit>
+  </div>
 </template>
 
 <style scoped>

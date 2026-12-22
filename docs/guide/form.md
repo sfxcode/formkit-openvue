@@ -38,6 +38,7 @@ Use properties **:debug-schema="true"** and / or **:debug-data="true"** for debu
 | Property       | Type    | Description
 |:---------------|:--------|:--------------------------------------------|
 | formClass      | String  | Add additional classes to the form          |
+| columns        | 1 \| 2 \| 3 \| 4 | Responsive grid (also on FormKitDataView). Uses container queries: the count follows the component's own width. 2 columns from 36rem, 3 and 4 columns step up from 2 at 36rem and reach full count at 56rem. Actions and messages span the full row. Default: unset (no grid, layout unchanged). Needs `dist/style.css` or `dist/sass/formkit-openvue.scss`. |
 | actionsClass   | String  | Add additional classes to the action div    |
 | submitClass    | String  | Add additional classes to the submit button |
 | submitSeverity | String  | OpenVue Button severity                    |

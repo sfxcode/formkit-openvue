@@ -5,9 +5,12 @@ import { getNode } from '@formkit/core'
 import { FormKit, FormKitMessages, FormKitSchema, useFormKitContextById } from '@formkit/vue'
 import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import { clonePlain } from '../utils/clonePlain'
+import { columnsFormClass, isValidColumns } from '../utils/columnsClass'
 import { isEqual } from '../utils/isEqual'
 import { resetForm } from '../utils/resetForm'
 import FormKitDataDebug from './FormKitDataDebug.vue'
+
+defineOptions({ inheritAttrs: false })
 
 const props = defineProps({
   id: {
@@ -25,6 +28,12 @@ const props = defineProps({
   formClass: {
     type: String,
     default: '',
+  },
+  // opt-in responsive grid (1-4 columns) that follows the component's own width (container query)
+  columns: {
+    type: Number as PropType<1 | 2 | 3 | 4>,
+    default: undefined,
+    validator: isValidColumns,
   },
   actionsClass: {
     type: String,
@@ -201,34 +210,37 @@ function handleCancel() {
 </script>
 
 <template>
-  <FormKit
-    :id="formId"
-    v-model="formData"
-    :actions-class="actionsClass"
-    :form-class="`p-formkit-data-edit ${formClass}`"
-    type="form"
-    @submit="handleSave"
-  >
-    <template #default>
-      <FormKitSchema v-if="formSchema" :schema="formSchema" :data="schemaData" />
-      <slot />
-      <FormKitDataDebug v-if="debugData" :data="formData" header="Debug Mode - Data" />
-      <FormKitDataDebug v-if="debugSchema" :data="formSchema" header="Debug Mode - Schema" />
-    </template>
-    <template #messages>
-      <slot name="messages">
-        <FormKitMessages class="p-formkit-data-edit-messages" />
-      </slot>
-    </template>
-    <template #submit>
-      <slot name="submit">
-        <span v-if="showDirtyBadge && isDirty" role="status" class="formkit-dirty-badge" :class="dirtyBadgeClass">{{ dirtyLabel }}</span>
-        <Button v-if="showCancel" type="button" :icon="cancelIcon" :label="cancelLabel" :class="cancelClass" :severity="cancelSeverity" :variant="cancelVariant || undefined" @click="handleCancel" />
-        <Button v-if="showReset" v-show="isDirty" type="reset" :icon="resetIcon" :label="resetLabel" :class="resetClass" :severity="resetSeverity" @click="handleReset" />
-        <Button :icon="submitIcon" type="submit" :label="submitLabel" :class="submitClass" :severity="submitSeverity" @submit="handleSave" />
-      </slot>
-    </template>
-  </FormKit>
+  <div :class="columns ? 'p-formkit-columns-container' : 'p-formkit-contents'">
+    <FormKit
+      :id="formId"
+      v-bind="$attrs"
+      v-model="formData"
+      :actions-class="actionsClass"
+      :form-class="`p-formkit-data-edit ${columnsFormClass(columns)} ${formClass}`.replace(/\s+/g, ' ').trim()"
+      type="form"
+      @submit="handleSave"
+    >
+      <template #default>
+        <FormKitSchema v-if="formSchema" :schema="formSchema" :data="schemaData" />
+        <slot />
+        <FormKitDataDebug v-if="debugData" :data="formData" header="Debug Mode - Data" />
+        <FormKitDataDebug v-if="debugSchema" :data="formSchema" header="Debug Mode - Schema" />
+      </template>
+      <template #messages>
+        <slot name="messages">
+          <FormKitMessages class="p-formkit-data-edit-messages" />
+        </slot>
+      </template>
+      <template #submit>
+        <slot name="submit">
+          <span v-if="showDirtyBadge && isDirty" role="status" class="formkit-dirty-badge" :class="dirtyBadgeClass">{{ dirtyLabel }}</span>
+          <Button v-if="showCancel" type="button" :icon="cancelIcon" :label="cancelLabel" :class="cancelClass" :severity="cancelSeverity" :variant="cancelVariant || undefined" @click="handleCancel" />
+          <Button v-if="showReset" v-show="isDirty" type="reset" :icon="resetIcon" :label="resetLabel" :class="resetClass" :severity="resetSeverity" @click="handleReset" />
+          <Button :icon="submitIcon" type="submit" :label="submitLabel" :class="submitClass" :severity="submitSeverity" @submit="handleSave" />
+        </slot>
+      </template>
+    </FormKit>
+  </div>
 </template>
 
 <style scoped>
