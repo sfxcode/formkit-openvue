@@ -3,7 +3,14 @@ import antfu from '@antfu/eslint-config'
 
 export default antfu(
   {
-    ignores: ['README.md'],
+    ignores: [
+      'README.md',
+      '**/packages/*/README.md',
+      'packages/*/playground/.nuxt',
+      'packages/*/.nuxt',
+      'packages/*/.output',
+      'packages/*/playground/.output',
+    ],
   },
   {
     rules: {

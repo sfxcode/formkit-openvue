@@ -1,0 +1,76 @@
+{
+  "name": "@sfxcode/formkit-openvue-nuxt",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Nuxt module for @sfxcode/formkit-openvue: FormKit with OpenVue inputs and outputs, zero config",
+  "author": {
+    "name": "Tom",
+    "email": "tom@sfxcode.com"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/sfxcode/formkit-openvue",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sfxcode/formkit-openvue.git",
+    "directory": "packages/nuxt"
+  },
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "formkit",
+    "openvue",
+    "vue",
+    "forms"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
+    }
+  },
+  "main": "./dist/module.mjs",
+  "typesVersions": {
+    "*": {
+      ".": [
+        "./dist/types.d.mts"
+      ]
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "prepack": "nuxt-module-build build",
+    "dev": "pnpm dev:prepare && nuxi dev playground",
+    "dev:build": "nuxi build playground",
+    "dev:generate": "nuxi generate playground",
+    "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare && nuxi prepare playground",
+    "build": "nuxt-module-build build",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@openvue/nuxt-module": "^1.2.0",
+    "nuxt": ">=4.0.0"
+  },
+  "dependencies": {
+    "@formkit/addons": "^2.10.0",
+    "@formkit/i18n": "^2.10.0",
+    "@formkit/vue": "^2.10.0",
+    "@nuxt/kit": "^4.7.1",
+    "@openvue/openicons": "^1.4.0",
+    "@sfxcode/formkit-openvue": "workspace:*",
+    "vue-i18n": "^11.5.3"
+  },
+  "devDependencies": {
+    "@nuxt/module-builder": "^1.0.4",
+    "@nuxt/schema": "^4.7.1",
+    "@nuxt/test-utils": "^4.5.0",
+    "@openvue/nuxt-module": "^1.2.0",
+    "@openvue/themes": "^1.2.0",
+    "nuxt": "^4.7.1",
+    "openvue": "^1.2.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
+  }
+}

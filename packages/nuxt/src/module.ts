@@ -1,0 +1,182 @@
+import type { NuxtModule } from '@nuxt/schema'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { addComponent, addImports, addPlugin, createResolver, defineNuxtModule, resolvePath, useLogger } from '@nuxt/kit'
+import { formKitConfigSource } from './formkit-config-source'
+import { formKitComponents, libraryComponents, publicComposables } from './public-api'
+import { findUserFormKitConfig } from './user-config'
+
+const LIBRARY = '@sfxcode/formkit-openvue'
+
+export interface ModuleOptions {
+  /**
+   * Install FormKit with the OpenVue inputs and outputs, the asterisk, multi-step and auto animate plugins and the
+   * `de` and `en` locales, merged under your own `formkit.config.ts` (if you have one). Turn off to wire FormKit up
+   * yourself (`app.use(FormKitOpenVue)` or `createOpenVueFormKitConfig()` in your own plugin).
+   * @default true
+   */
+  autoRegister?: boolean
+  /**
+   * More languages FormKit knows, by their `@formkit/i18n` name (`['fr', 'zh-CN']`); `de` and `en` are built in.
+   * Your own `formkit.config.ts` can add more (`locales`), they are merged. Needs `autoRegister`.
+   * @default []
+   */
+  locales?: string[]
+  /**
+   * The active FormKit locale. Needs `autoRegister`.
+   * @default 'en'
+   */
+  locale?: string
+  /**
+   * `false` disables auto animation, an object (`{ options, targets }`, as for the library) customizes it.
+   * Needs `autoRegister`.
+   * @default true
+   */
+  autoAnimate?: boolean | { options?: Record<string, unknown>, targets?: Record<string, string[]> }
+  /**
+   * Dev-only warnings for failures that are otherwise silent (unregistered input type, unknown option, ...).
+   * Never active in a production build.
+   * @default true
+   */
+  diagnostics?: boolean
+  /**
+   * Your own input and output definitions, by type name: the path of a module (aliases like `~` work) whose default
+   * export is the `createInput()` definition. Functions cannot live in `nuxt.config.ts`, so it is a path. Needs `autoRegister`.
+   * @example { inputs: { myOutput: '~/formkit/myOutput' } }
+   * @default {}
+   */
+  inputs?: Record<string, string>
+  /**
+   * Your own FormKit plugins: paths of modules (aliases like `~` work) whose default export is the plugin function.
+   * Appended to the default plugins. Needs `autoRegister`.
+   * @example { plugins: ['~/formkit/myPlugin'] }
+   * @default []
+   */
+  plugins?: string[]
+  /**
+   * Add the stylesheets: `@sfxcode/formkit-openvue/dist/style.css`, `@openvue/openicons` and the FormKit multi-step CSS.
+   * Turn off if you import (or compile `formkit-openvue.scss`) yourself.
+   * @default true
+   */
+  css?: boolean
+}
+
+interface ModuleNuxt { options: { rootDir: string, buildDir: string, formkitOpenVue?: ModuleOptions } }
+
+const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
+  meta: {
+    name: 'formkit-openvue',
+    configKey: 'formkitOpenVue',
+    compatibility: { nuxt: '>=4.0.0' },
+  },
+  defaults: {
+    autoRegister: true,
+    locales: [],
+    autoAnimate: true,
+    diagnostics: true,
+    inputs: {},
+    plugins: [],
+    css: true,
+  },
+  async setup(options, nuxt) {
+    const resolver = createResolver(import.meta.url)
+    const logger = useLogger('formkit-openvue')
+
+    // The library resolves from this module, whatever the consumer hoists.
+    const libraryPath = fileURLToPath(import.meta.resolve(LIBRARY))
+
+    // The library ships `.vue` sources and imports `openvue` subpaths: bundle it instead of leaving it to Node (SSR).
+    nuxt.options.build.transpile.push(LIBRARY)
+    nuxt.options.vite.ssr = {
+      ...nuxt.options.vite.ssr,
+      noExternal: [
+        ...((nuxt.options.vite.ssr?.noExternal as string[] | undefined) ?? []),
+        LIBRARY,
+      ],
+    }
+    nuxt.options.vite.optimizeDeps = {
+      ...nuxt.options.vite.optimizeDeps,
+      include: [
+        ...(nuxt.options.vite.optimizeDeps?.include ?? []),
+        '@formkit/vue',
+        '@formkit/inputs',
+        '@formkit/addons',
+      ],
+    }
+
+    if (options.autoRegister) {
+      const i18nPath = fileURLToPath(import.meta.resolve('@formkit/i18n'))
+      const wanted = (options.locales ?? []).filter(name => name !== 'en' && name !== 'de')
+      if (wanted.length) {
+        const { locales } = await import(i18nPath) as { locales: Record<string, unknown> }
+        const unknown = wanted.filter(name => !(name in locales))
+        if (unknown.length)
+          logger.warn(`formkitOpenVue.locales: unknown @formkit/i18n locale(s) ${unknown.map(name => `"${name}"`).join(', ')}, skipped. Known: ${Object.keys(locales).join(', ')}.`)
+      }
+      const inputs = Object.fromEntries(await Promise.all(Object.entries(options.inputs ?? {}).map(async ([name, path]) => [name, await resolvePath(path)])))
+      const plugins = await Promise.all((options.plugins ?? []).map(path => resolvePath(path)))
+      const userConfig = findUserFormKitConfig((nuxt as unknown as ModuleNuxt).options.rootDir)
+      const file = join((nuxt as unknown as ModuleNuxt).options.buildDir, 'formkit-openvue', 'formkit.config.mjs')
+      const write = () => {
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, formKitConfigSource({
+          libraryPath,
+          mergePath: resolver.resolve('./runtime/mergeConfig'),
+          userConfig,
+          i18nPath,
+          locales: options.locales,
+          locale: options.locale,
+          autoAnimate: options.autoAnimate,
+          diagnostics: options.diagnostics,
+          inputs,
+          plugins,
+        }))
+      }
+      write()
+      // Nuxt empties the build directory between its phases
+      nuxt.hook('modules:done', write)
+      nuxt.hook('build:before', write)
+      nuxt.hook('app:templates', write)
+    }
+
+    else {
+      // the runtime plugin imports it either way
+      const file = join((nuxt as unknown as ModuleNuxt).options.buildDir, 'formkit-openvue', 'formkit.config.mjs')
+      const write = () => {
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, 'export default () => ({})\n')
+      }
+      write()
+      nuxt.hook('modules:done', write)
+      nuxt.hook('build:before', write)
+      nuxt.hook('app:templates', write)
+    }
+
+    nuxt.options.runtimeConfig.public.formkitOpenVue = {
+      ...(nuxt.options.runtimeConfig.public.formkitOpenVue as Record<string, unknown> | undefined),
+      autoRegister: options.autoRegister ?? true,
+    }
+
+    addPlugin(resolver.resolve('./runtime/plugin'))
+
+    for (const name of formKitComponents)
+      addComponent({ name, export: name, filePath: '@formkit/vue' })
+    for (const name of libraryComponents)
+      addComponent({ name, export: name, filePath: LIBRARY })
+
+    // Only the public composables, the library's internals stay out of the auto-imports.
+    addImports(publicComposables.map(name => ({ name, from: LIBRARY })))
+
+    if (options.css) {
+      // absolute, so they resolve whatever the consumer's package manager hoists
+      nuxt.options.css.push(
+        fileURLToPath(import.meta.resolve(`${LIBRARY}/dist/style.css`)),
+        fileURLToPath(import.meta.resolve('@openvue/openicons/openicons.css')),
+        fileURLToPath(import.meta.resolve('@formkit/addons/css/multistep')),
+      )
+    }
+  },
+})
+
+export default formKitOpenVueModule

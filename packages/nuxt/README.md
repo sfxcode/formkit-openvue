@@ -1,0 +1,72 @@
+# @sfxcode/formkit-openvue-nuxt
+
+Nuxt module for [`@sfxcode/formkit-openvue`](https://github.com/sfxcode/formkit-openvue): FormKit with the OpenVue inputs and outputs, **without a `formkit.config.ts`**.
+
+## Install
+
+```bash
+pnpm add @sfxcode/formkit-openvue-nuxt @openvue/nuxt-module @openvue/themes openvue
+```
+
+`@openvue/nuxt-module` (OpenVue's own Nuxt module, theme and component setup) is a prerequisite and is not installed for you. Its config key is `primevue`.
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ['@openvue/nuxt-module', '@sfxcode/formkit-openvue-nuxt'],
+
+  primevue: {
+    importTheme: { from: '@openvue/themes/aura' },
+  },
+})
+```
+
+That is all: `<FormKit type="formInputText" name="email" />`, `formOutputText`, `formRepeater`, `<FormKitDataEdit :columns="2" />` and the rest work in pages and components.
+
+The module registers FormKit (`FormKit`, `FormKitSchema`, `FormKitMessages`, `FormKitSummary`), `FormKitDataEdit` and `FormKitDataView`, auto-imports the public composables (`useFormInputs`, `useFormKitRepeater` (deprecated), `useFormKitSchema`, `useInputEditor`, `useInputEditorSchema`), adds the stylesheets (`@sfxcode/formkit-openvue/dist/style.css`, `@openvue/openicons`, FormKit multi-step CSS), registers the OpenVue components the inputs render, and installs a minimal `vue-i18n` (needed by the outputs) when your app has none.
+
+## Options
+
+Configured under `formkitOpenVue` in `nuxt.config.ts`.
+
+| Option         | Type                                | Default | Description |
+|----------------|-------------------------------------|---------|-------------|
+| `autoRegister` | `boolean`                           | `true`  | Install FormKit with all inputs, outputs and plugins, merged under your `formkit.config.ts`. Off: wire it up yourself. |
+| `locales`      | `string[]`                          | `[]`    | More `@formkit/i18n` locales (`['fr', 'zh-CN']`); `de` and `en` are built in. |
+| `locale`       | `string`                            | `'en'`  | Active FormKit locale. |
+| `autoAnimate`  | `boolean \| { options, targets }`   | `true`  | `false` disables, an object customizes (as in the library). |
+| `diagnostics`  | `boolean`                           | `true`  | Dev-only warnings for silent failures. |
+| `inputs`       | `Record<string, string>`            | `{}`    | Your own inputs by type name: path of a module whose default export is the `createInput()` definition. |
+| `plugins`      | `string[]`                          | `[]`    | Your own FormKit plugins: paths of modules whose default export is the plugin function. |
+| `css`          | `boolean`                           | `true`  | Add the library, icon and multi-step stylesheets. |
+
+## Custom inputs and plugins
+
+Functions cannot live in `nuxt.config.ts`, so inputs and plugins are paths (aliases like `~` work):
+
+```ts
+formkitOpenVue: {
+  inputs: { counter: '~/formkit/counter' },   // export default createInput(...)
+  plugins: ['~/formkit/trimPlugin'],          // export default (node) => { ... }
+}
+```
+
+## formkit.config.ts
+
+You do not need one. If `formkit.config.ts` exists in the project root it is merged over the defaults: `inputs`, `rules`, `config` and `icons` are merged (yours win), `locales` and `messages` per locale and section, `plugins` are appended, every other option is yours. It may export an object or a function. `createOpenVueFormKitConfig()` is not needed inside it.
+
+## SSR
+
+The module adds `@sfxcode/formkit-openvue` to `build.transpile` and Vite's `ssr.noExternal` (the library ships `.vue` sources). Server rendering is covered by a test that renders the playground without a `formkit.config.ts`.
+
+## Why not `@formkit/nuxt`?
+
+`@formkit/nuxt` is not used: this module installs FormKit's Vue plugin (`@formkit/vue`) itself in a runtime plugin. It needs no extra module, and its dependency tree currently fails this repository's `trustPolicy: no-downgrade` (`chokidar@4.0.3`). `FormKit` and `FormKitSchema` are registered as components by this module, so do not add `@formkit/nuxt` alongside it.
+
+## Develop
+
+```bash
+pnpm nuxt:dev     # playground
+pnpm nuxt:build   # nuxt-module-build
+pnpm nuxt:test    # unit tests and an SSR fixture test
+```

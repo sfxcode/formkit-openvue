@@ -75,7 +75,10 @@
     "docs:serve": "vitepress serve docs",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "nuxt:build": "pnpm --filter @sfxcode/formkit-openvue-nuxt build",
+    "nuxt:dev": "pnpm --filter @sfxcode/formkit-openvue-nuxt dev",
+    "nuxt:test": "pnpm --filter @sfxcode/formkit-openvue-nuxt test"
   },
   "peerDependencies": {
     "vue": "^3.4.0"

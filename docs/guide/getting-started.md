@@ -96,6 +96,16 @@ export default defineNuxtConfig({
 
 `require()` is not supported.
 
+### Nuxt
+
+For Nuxt 4 use the module `@sfxcode/formkit-openvue-nuxt` (see `packages/nuxt` in the repository). With `@openvue/nuxt-module` it needs no `formkit.config.ts`:
+
+```ts
+export default defineNuxtConfig({
+  modules: ['@openvue/nuxt-module', '@sfxcode/formkit-openvue-nuxt'],
+})
+```
+
 ### Diagnostics
 
 In development, `FormKitOpenVue` prints a single `console.warn` (prefixed `[formkit-openvue]`, once per message) for failures that would otherwise be silent: an input `type` that is not registered (typo, or missing `FormKitOpenVue` / `inputs`) an unknown option passed to `FormKitOpenVue`, and `rules`, `messages`, `locales`, `inputs`, `plugins`, `icons` or `theme` nested inside `config`, where they do nothing. Nothing is emitted in production builds. Disable with `app.use(FormKitOpenVue, { diagnostics: false })`.

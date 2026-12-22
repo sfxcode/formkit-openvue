@@ -1,0 +1,9 @@
+node_modules
+dist
+.nuxt
+.output
+.data
+.nitro
+.cache
+playground/.nuxt
+playground/.output
