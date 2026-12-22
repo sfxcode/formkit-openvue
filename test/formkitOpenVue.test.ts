@@ -26,6 +26,15 @@ describe('createOpenVueFormKitConfig', () => {
     expect(config.locale).toBe('en')
   })
 
+  it('ignores empty locale entries instead of throwing', () => {
+    const config = createOpenVueFormKitConfig({
+      locales: { de: undefined, fr: null } as any,
+    })
+    expect(Object.keys(config.locales!)).toEqual(expect.arrayContaining(['de', 'en']))
+    expect(config.locales).not.toHaveProperty('fr')
+    expect((config.locales!.de as any).validation).toBeTruthy()
+  })
+
   it('deep-merges user locales over the built-in locales', () => {
     const fr = {
       ui: { submit: 'Envoyer' },

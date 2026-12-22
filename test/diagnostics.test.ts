@@ -66,7 +66,7 @@ describe('diagnostics', () => {
     const options = {
       config: {
         rules: {},
-        locale: 'de',
+        messages: {},
         rootClasses: () => ({}),
       },
     } as any
@@ -79,7 +79,7 @@ describe('diagnostics', () => {
     const found = messages().filter((m: string) => m.includes('inside `config`'))
     expect(found).toHaveLength(2)
     expect(found.some((m: string) => m.includes('"rules"') && m.includes('top-level `rules`'))).toBe(true)
-    expect(found.some((m: string) => m.includes('"locale"'))).toBe(true)
+    expect(found.some((m: string) => m.includes('"messages"'))).toBe(true)
   })
 
   it('does not throw and disables diagnostics when process is undefined', () => {
@@ -99,5 +99,15 @@ describe('diagnostics', () => {
   it('is silent when diagnostics is false', async () => {
     await mountWith('formDoesNotExist', { diagnostics: false, autoanimate: 1 } as any)
     expect(messages()).toHaveLength(0)
+  })
+
+  it('does not warn about locale or iconLoader inside config (FormKit reads them there)', async () => {
+    await mountWith('formInputText', {
+      config: {
+        locale: 'de',
+        iconLoader: () => '',
+      },
+    } as any)
+    expect(messages().some((m: string) => m.includes('passed inside'))).toBe(false)
   })
 })

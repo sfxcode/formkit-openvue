@@ -47,7 +47,10 @@ type Locales = NonNullable<DefaultConfigOptions['locales']>
 /** Merge user locales over the built-in `de` and `en`: per locale, with `validation` and `ui` merged one level deeper. */
 function mergeLocales(user: Locales = {}): Locales {
   const merged: Record<string, any> = { de, en }
-  for (const [key, value] of Object.entries(user)) {
+  for (const [key, value] of Object.entries(user ?? {})) {
+    // skip empty entries (conditional spreads, lazily loaded locales) and prototype keys
+    if (!value || typeof value !== 'object' || key === '__proto__')
+      continue
     const base: Record<string, any> = merged[key] ?? {}
     const next: Record<string, any> = {
       ...base,

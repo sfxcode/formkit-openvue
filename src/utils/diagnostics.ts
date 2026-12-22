@@ -79,15 +79,14 @@ const knownOptions = /* @__PURE__ */ new Set([
 ])
 
 // Keys that belong at the top level and do nothing inside the FormKit node `config`.
+// (`locale` and `iconLoader` are valid there: FormKit reads them from the node config.)
 const topLevelOnlyKeys = /* @__PURE__ */ new Set([
   'rules',
   'messages',
   'locales',
-  'locale',
   'inputs',
   'plugins',
   'icons',
-  'iconLoader',
   'theme',
 ])
 

@@ -150,7 +150,7 @@ app.use(FormKitOpenVue, {
 
 ### Diagnostics
 
-In development, `FormKitOpenVue` prints a single `console.warn` (prefixed `[formkit-openvue]`, once per message) for failures that would otherwise be silent: an input `type` that is not registered (typo, or missing `FormKitOpenVue` / `inputs`) and an unknown option passed to `FormKitOpenVue`. Nothing is emitted in production builds. Disable with `app.use(FormKitOpenVue, { diagnostics: false })`.
+In development, `FormKitOpenVue` prints a single `console.warn` (prefixed `[formkit-openvue]`, once per message) for failures that would otherwise be silent: an input `type` that is not registered (typo, or missing `FormKitOpenVue` / `inputs`) an unknown option passed to `FormKitOpenVue`, and `rules`, `messages`, `locales`, `inputs`, `plugins`, `icons` or `theme` nested inside `config`, where they do nothing. Nothing is emitted in production builds. Disable with `app.use(FormKitOpenVue, { diagnostics: false })`.
 
 A `formkit.config.ts` is only needed if you want to share custom rules, messages or other FormKit options in one file. Use `createOpenVueFormKitConfig` to get the merged config:
 
