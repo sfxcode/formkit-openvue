@@ -17,6 +17,26 @@ export type AutoAnimateTargets = Record<string, string[]>
 // The attribute value is the key of the element's options, and stays the same on the server and
 // in the browser (a counter would differ between them and fail hydration).
 const optionsByKey = new Map<string, Partial<AutoAnimateOptions>>()
+
+// FormKit memoizes compiled schemas per input type, so the key baked into the first node's
+// schema is reused by every later input of that type, and cannot belong to a single node.
+// The key is derived from the options themselves: identical options share one entry,
+// different options never clobber each other, and it is the same on server and browser.
+function optionsKey(value: Partial<AutoAnimateOptions>): string {
+  const text = JSON.stringify(value, (_k, v) => typeof v === 'function'
+    ? v.toString()
+    : v) ?? ''
+  let hash = 5381
+  for (let i = 0; i < text.length; i++)
+    hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0
+  return `aa-${hash.toString(36)}`
+}
+
+function setOptions(value: Partial<AutoAnimateOptions>): string {
+  const key = optionsKey(value)
+  optionsByKey.set(key, value)
+  return key
+}
 const attached = new WeakSet<Element>()
 const pendingIds = new Set<string>()
 let observer: MutationObserver | null = null
@@ -68,16 +88,6 @@ function observeUntilRendered(): void {
  */
 export function createAutoAnimatePlugin(options: Partial<AutoAnimateOptions> = {}, targets: AutoAnimateTargets = {}) {
   return (node: FormKitNode): void => {
-    // Options are keyed by the owning node's id, so every plugin instance keeps its own.
-    const ownKeys = new Set<string>()
-    const setOptions = (key: string, value: Partial<AutoAnimateOptions>) => {
-      ownKeys.add(key)
-      optionsByKey.set(key, value)
-    }
-    node.on('destroying', () => {
-      ownKeys.forEach(key => optionsByKey.delete(key))
-      ownKeys.clear()
-    })
     node.on('created', () => {
       if (typeof node.props.definition?.schema !== 'function')
         return
@@ -96,16 +106,12 @@ export function createAutoAnimatePlugin(options: Partial<AutoAnimateOptions> = {
             return
 
           let key: string | undefined
-          const defaultKey = `${node.props.id}-default`
           const meta = section.meta
           if (meta?.autoAnimate) {
             const sectionOptions = typeof meta.autoAnimate === 'object'
               ? meta.autoAnimate as Partial<AutoAnimateOptions>
               : undefined
-            key = sectionOptions
-              ? `${node.props.id}-${meta.section ?? 'section'}`
-              : defaultKey
-            setOptions(key, sectionOptions
+            key = setOptions(sectionOptions
               ? {
                   ...options,
                   ...sectionOptions,
@@ -115,8 +121,7 @@ export function createAutoAnimatePlugin(options: Partial<AutoAnimateOptions> = {
           else {
             const sectionName = meta?.section
             if (typeof sectionName === 'string' && (targets.global?.includes(sectionName) || typeTargets.includes(sectionName))) {
-              key = defaultKey
-              setOptions(key, options)
+              key = setOptions(options)
             }
           }
           if (key === undefined)

@@ -6,7 +6,7 @@ import type { FileUploader } from '../utils/uploadFile'
 import { createMessage } from '@formkit/core'
 import FileUpload from 'openvue/fileupload'
 import ProgressBar from 'openvue/progressbar'
-import { computed, onBeforeUnmount, reactive, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useFormKitInput } from '../composables'
 import { formatFileSize } from '../utils/fileRules'
 
@@ -164,16 +164,52 @@ onBeforeUnmount(() => {
   syncBlocking()
 })
 
+// openvue's FileUpload keeps its own list (advanced mode appends every pick). Setting
+// `files` directly and `clear()` (which emits `clear`) are used to keep it in line with the value.
+const uploader = ref<{ files?: File[], clear?: () => void } | null>(null)
+let clearing = false
+
 function setFiles(files: File[]) {
   const list = [...files]
   props.context.node.input(props.context.multiple ? list : list[0])
 }
+
+function onSelect(files: File[]) {
+  if (!props.context.multiple && files.length > 1) {
+    // Single mode: the newest pick replaces the previous one, in the widget and in the value.
+    const newest = files[files.length - 1]
+    if (uploader.value)
+      uploader.value.files = [newest]
+    setFiles([newest])
+    return
+  }
+  setFiles(files)
+}
+
+function onClear() {
+  if (!clearing)
+    setFiles([])
+}
+
+// A form reset (value becomes empty) must also empty the widget's own file list.
+watch(selectedFiles, (files) => {
+  if (files.length || !uploader.value?.files?.length)
+    return
+  clearing = true
+  try {
+    uploader.value.clear?.()
+  }
+  finally {
+    clearing = false
+  }
+})
 </script>
 
 <template>
   <div class="p-formkit">
     <FileUpload
       :id="context.id"
+      ref="uploader"
       v-bind="context?.attrs"
       :name="context.node.name"
       :disabled="!!context?.disabled"
@@ -190,9 +226,9 @@ function setFiles(files: File[]) {
       :pt="context.pt"
       :pt-options="context.ptOptions"
       :unstyled="unstyled"
-      @select="setFiles($event.files)"
+      @select="onSelect($event.files)"
       @remove="setFiles($event.files)"
-      @clear="setFiles([])"
+      @clear="onClear"
       @blur="handleBlur"
     >
       <template v-for="slotName in validSlotNames" :key="slotName" #[slotName]="slotProps">

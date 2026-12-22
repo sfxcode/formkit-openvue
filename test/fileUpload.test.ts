@@ -5,11 +5,31 @@ import { createApp, defineComponent, h } from 'vue'
 import { createOpenVueFormKitConfig } from '../src'
 import { fileRules } from '../src/utils'
 
-vi.mock('openvue/fileupload', () => ({
-  default: defineComponent({
-    setup: () => () => h('div'),
-  }),
-}))
+// Mimics openvue's advanced FileUpload: it keeps appending picks to its own `files`.
+const widget = vi.hoisted(() => ({ current: null as any }))
+vi.mock('openvue/fileupload', async () => {
+  const { defineComponent, h } = await import('vue')
+  return {
+    default: defineComponent({
+      emits: ['select', 'clear', 'remove'],
+      data: () => ({ files: [] as File[] }),
+      created() {
+        widget.current = this
+      },
+      methods: {
+        pick(file: File) {
+          this.files.push(file)
+          this.$emit('select', { files: this.files })
+        },
+        clear() {
+          this.files = []
+          this.$emit('clear')
+        },
+      },
+      render: () => h('div'),
+    }),
+  }
+})
 vi.mock('openvue/progressbar', () => ({
   default: defineComponent({
     setup: () => () => h('div'),
@@ -20,10 +40,10 @@ const wait = (ms = 30) => new Promise(r => setTimeout(r, ms))
 const mounted: Array<() => void> = []
 afterEach(() => mounted.splice(0).forEach(u => u()))
 
-function setup(upload: () => Promise<unknown>) {
+function setup(upload: () => Promise<unknown>, multiple = true) {
   const submitted: unknown[] = []
   const config = createOpenVueFormKitConfig({
-    config: { rules: fileRules },
+    rules: fileRules,
   })
   const el = document.createElement('div')
   document.body.appendChild(el)
@@ -36,7 +56,7 @@ function setup(upload: () => Promise<unknown>) {
       type: 'formFileUpload',
       id: 'doc',
       name: 'doc',
-      multiple: true,
+      multiple,
       upload,
       validation: 'maxFileSize:1kb',
     })),
@@ -81,5 +101,31 @@ describe('formFileUpload', () => {
     el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await wait(60)
     expect(submitted).toHaveLength(0)
+  })
+
+  it('keeps only the newest file in single mode', async () => {
+    const { submitted } = setup(() => Promise.resolve(), false)
+    await wait()
+    const a = new File(['a'], 'a.pdf')
+    const b = new File(['b'], 'b.pdf')
+    widget.current.pick(a)
+    await wait()
+    expect((getNode('doc')!.value as File).name).toBe('a.pdf')
+    widget.current.pick(b)
+    await wait()
+    expect((getNode('doc')!.value as File).name).toBe('b.pdf')
+    expect(widget.current.files).toEqual([b])
+    expect(submitted).toHaveLength(0)
+  })
+
+  it('clears the widget file list when the form value is reset', async () => {
+    setup(() => Promise.resolve(), false)
+    await wait()
+    widget.current.pick(new File(['a'], 'a.pdf'))
+    await wait()
+    expect(widget.current.files).toHaveLength(1)
+    getNode('doc')!.input(undefined)
+    await wait()
+    expect(widget.current.files).toHaveLength(0)
   })
 })

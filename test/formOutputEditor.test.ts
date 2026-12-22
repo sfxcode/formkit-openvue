@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { underlineToHtml } from '../src/utils/markdownUnderline'
 import { sanitizeHtml } from '../src/utils/sanitizeHtml'
 
@@ -73,5 +73,65 @@ describe('markdown output', () => {
   it('strips raw html attacks in markdown', async () => {
     const out = await md('[x](javascript:alert(1))\n\n<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n<iframe src="x"></iframe>')
     expect(out).not.toMatch(/javascript:|<script|onerror|<iframe/i)
+  })
+})
+
+async function mountEditor(context: Record<string, unknown>) {
+  const { createApp, reactive, nextTick } = await import('vue')
+  const { default: FormOutputEditor } = await import('../src/components/FormOutputEditor.vue')
+  const ctx = reactive(context)
+  const el = document.createElement('div')
+  const app = createApp(FormOutputEditor, { context: ctx })
+  app.mount(el)
+  return {
+    ctx,
+    el,
+    app,
+    nextTick,
+    content: () => el.querySelector('.p-output-editor-content')!.innerHTML,
+  }
+}
+const tick = (ms = 20) => new Promise(r => setTimeout(r, ms))
+
+describe('formOutputEditor component', () => {
+  afterEach(() => {
+    vi.doUnmock('marked')
+    vi.doUnmock('../src/utils/sanitizeHtml')
+    vi.resetModules()
+  })
+
+  it('stays empty when the value is cleared during an in-flight render', async () => {
+    vi.resetModules()
+    let release!: (html: string) => void
+    vi.doMock('marked', () => ({
+      marked: {
+        parse: () => new Promise<string>((r) => { release = r }),
+      },
+    }))
+    const { ctx, content, app } = await mountEditor({ contentType: 'markdown', _value: '# old' })
+    await tick()
+    expect(release).toBeTypeOf('function')
+    ctx._value = ''
+    await tick()
+    release('<p>old</p>')
+    await tick()
+    expect(content()).toBe('')
+    app.unmount()
+  })
+
+  it('fails closed when a dynamic import fails', async () => {
+    vi.resetModules()
+    vi.doMock('../src/utils/sanitizeHtml', () => {
+      throw new Error('chunk failed')
+    })
+    const rejections: unknown[] = []
+    const onRejection = (e: unknown) => rejections.push(e)
+    process.on('unhandledRejection', onRejection)
+    const { content, app } = await mountEditor({ contentType: 'html', _value: '<p>hi</p>' })
+    await tick(50)
+    process.off('unhandledRejection', onRejection)
+    expect(content()).toBe('')
+    expect(rejections).toHaveLength(0)
+    app.unmount()
   })
 })

@@ -56,18 +56,26 @@ watchEffect(async () => {
   const type = contentType.value
   const text = textValue.value
   const options = props.context?.sanitizeOptions
+  // Every request bumps the counter, so an older in-flight render can never write back.
+  const current = ++run
   if (!mounted.value || type === 'json' || !text) {
     safeHtml.value = ''
     return
   }
-  const current = ++run
-  const { sanitizeHtml } = await import('../utils/sanitizeHtml')
-  let html = text
-  if (type === 'markdown') {
-    const { marked } = await import('marked')
-    html = await marked.parse(underlineToHtml(text), { async: true, gfm: true })
+  let result = ''
+  try {
+    const { sanitizeHtml } = await import('../utils/sanitizeHtml')
+    let html = text
+    if (type === 'markdown') {
+      const { marked } = await import('marked')
+      html = await marked.parse(underlineToHtml(text), { async: true, gfm: true })
+    }
+    result = sanitizeHtml(html, options)
   }
-  const result = sanitizeHtml(html, options)
+  catch {
+    // Fail closed: render nothing rather than unsanitized content.
+    result = ''
+  }
   if (current === run)
     safeHtml.value = result
 })
