@@ -5,11 +5,20 @@ import { useI18n } from 'vue-i18n'
 const { addElement } = useFormKitSchema()
 const { t } = useI18n()
 
-const options = [
-  { label: 'Every page load', value: 'refresh' },
-  { label: 'Every hour', value: 'hourly' },
-  { label: 'Every day', value: 'daily' },
-]
+const options = computed(() => [
+  {
+    label: t('app.sample.refresh'),
+    value: 'refresh',
+  },
+  {
+    label: t('app.sample.hourly'),
+    value: 'hourly',
+  },
+  {
+    label: t('app.sample.daily'),
+    value: 'daily',
+  },
+])
 const cityOptions = [
   { name: 'New York', code: 'NY' },
   { name: 'Rome', code: 'RM' },
@@ -38,28 +47,30 @@ const data = ref({
   date: today,
 })
 
-const schema = reactive([
-  addElement('h3', ['Validation with FormKit - Inputs from OpenVue']),
+const schema = computed(() => [
+  addElement('h3', [
+    t('app.sample.heading'),
+  ]),
   {
     $formkit: 'formOutputDate',
     name: 'date',
-    label: 'Formatted Date',
+    label: t('app.sample.formattedDate'),
   },
   {
     $formkit: 'formInputText',
     name: 'email',
-    label: 'Email',
-    help: 'This will be used for your account.',
+    label: t('app.sample.email'),
+    help: t('app.sample.emailHelp'),
     validation: 'required|email',
   },
   {
     $formkit: 'formListbox',
     name: 'selectedCities',
-    label: 'Transfer Mode - Select Your Cities',
-    help: 'Move cities between lists using buttons or drag and drop.',
+    label: t('app.sample.cities'),
+    help: t('app.sample.citiesHelp'),
     displayMode: 'transfer',
-    transferLeftHeaderText: 'Available Cities',
-    transferRightHeaderText: 'Selected Cities',
+    transferLeftHeaderText: t('app.sample.available'),
+    transferRightHeaderText: t('app.sample.selected'),
     transferHeaderClass: 'text-base font-semibold',
     transferAll: true,
     transferDragDrop: true,
@@ -68,19 +79,19 @@ const schema = reactive([
     optionValue: 'code',
     options: cityOptions,
     filter: true,
-    filterPlaceholder: 'Search cities...',
+    filterPlaceholder: t('app.sample.search'),
     validation: 'required|min:1',
     outerClass: 'span-all',
   },
   {
     $formkit: 'formRepeater',
     name: 'additionalMails',
-    label: 'Additional Mails',
+    label: t('app.sample.mails'),
     newItem: createDefaultValue(),
     displayCloneButton: true,
     displayAddButton: true,
     displayDeleteButton: true,
-    insertButtonLabel: 'Add Mail',
+    insertButtonLabel: t('app.sample.addMail'),
     outerClass: 'span-all',
     alwaysDisplayInsertButton: true,
     draggable: true,
@@ -88,7 +99,7 @@ const schema = reactive([
     children: [
       {
         $formkit: 'formInputText',
-        label: 'Additional Mail',
+        label: t('app.sample.mail'),
         name: 'email',
         validation: 'required|email',
       },
@@ -97,56 +108,56 @@ const schema = reactive([
   {
     $formkit: 'formTextarea',
     name: 'myText',
-    label: 'Text',
+    label: t('app.sample.text'),
     rows: '5',
   },
   {
     $formkit: 'formDatePicker',
     name: 'myCalendar',
-    label: 'Date Picker',
+    label: t('app.sample.datePicker'),
     validation: '',
     showIcon: true,
   },
   {
     $formkit: 'formPassword',
     name: 'password',
-    label: 'Password',
-    help: 'Enter your new password.',
+    label: t('app.sample.password'),
+    help: t('app.sample.passwordHelp'),
     validation: 'required|length:5,16',
   },
   {
     $formkit: 'formPassword',
     name: 'password_confirm',
-    label: 'Confirm password',
+    label: t('app.sample.confirm'),
     toggleMask: true,
     feedback: false,
-    help: 'Enter your new password again to confirm it.',
+    help: t('app.sample.confirmHelp'),
     validation: 'required|confirm',
-    validationLabel: 'password confirmation',
+    validationLabel: t('app.sample.confirmLabel'),
   },
   {
     $formkit: 'formCheckbox',
     name: 'eu_citizen',
     id: 'eu',
-    suffix: 'Are you a european citizen?',
+    suffix: t('app.sample.eu'),
   },
   {
     $formkit: 'formSelect',
     if: '$eu_citizen', // conditionals
     name: 'cookie_notice',
-    label: 'Cookie notice frequency',
+    label: t('app.sample.cookie'),
     value: 'hourly',
     showClear: false,
     filter: false,
     optionLabel: 'label',
     optionValue: 'value',
-    options,
-    help: 'How often should we display a cookie notice?',
+    options: options.value,
+    help: t('app.sample.cookieHelp'),
   },
   {
     $formkit: 'formSlider',
     name: 'slider',
-    label: 'Max messages',
+    label: t('app.sample.maxMessages'),
     style: 'width: 200px;margin-top: 6px;margin-bottom: 4px',
     min: 5,
     step: 5,
@@ -155,7 +166,7 @@ const schema = reactive([
   {
     $formkit: 'formKnob',
     name: 'knob',
-    label: 'Use Knob',
+    label: t('app.sample.knob'),
     value: 50,
   },
 ])
@@ -167,11 +178,13 @@ async function submitHandler() {
 </script>
 
 <template>
-  <div>
-    <h2>{{ t('app.title') }}</h2>
-    <div v-if="data">
+  <Card>
+    <template #title>
+      {{ t('app.title') }}
+    </template>
+    <template #content>
       <FormKitDataEdit
-        id="FormKitDataEdit1"
+        v-if="data"
         v-model="data"
         :schema="schema"
         :columns="2"
@@ -179,17 +192,10 @@ async function submitHandler() {
         :debug-schema="false"
         :debug-data="true"
         :submit-label="t('app.save')"
+        :reset-label="t('app.reset')"
+        :dirty-label="t('app.dirty')"
         @data-saved="submitHandler"
-        @on-reset="() => { console.log('reset triggered') }"
       />
-    </div>
-  </div>
+    </template>
+  </Card>
 </template>
-
-<style>
-/* `columns` lays the inputs out in a grid; wide inputs and headings take the whole row */
-.p-formkit-columns > .span-all,
-.p-formkit-columns > h3 {
-  grid-column: 1 / -1;
-}
-</style>

@@ -1,0 +1,52 @@
+/* Playground styles. The module adds its CSS after the app's, so overrides are prefixed with `.playground`. */
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; color-scheme: light; background: var(--p-surface-50); }
+html.p-dark { color-scheme: dark; background: var(--p-surface-950); }
+body { margin: 0; }
+
+.playground {
+  --header-height: 3.5rem;
+  --text-color-secondary: var(--p-text-muted-color);
+  --formkit-error-color: var(--p-red-600);
+  min-height: 100vh;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--p-text-color);
+  background: var(--p-surface-50);
+}
+.p-dark .playground {
+  --formkit-error-color: var(--p-red-400);
+  background: var(--p-surface-950);
+}
+
+.playground h1,
+.playground h2,
+.playground h3 { line-height: 1.2; margin: 0; }
+.playground h2 { font-size: 1.5rem; }
+.playground a { color: var(--p-primary-color); }
+.playground p { margin: 0; }
+.playground .muted { color: var(--p-text-muted-color); font-size: 0.9rem; }
+
+.playground .container { max-width: 72rem; margin-inline: auto; padding-inline: 1.5rem; }
+
+.playground .code {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  overflow-x: auto;
+  border-radius: var(--p-content-border-radius);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--p-surface-900);
+  background: var(--p-surface-100);
+  border: 1px solid var(--p-content-border-color);
+}
+.p-dark .playground .code { color: var(--p-surface-0); background: var(--p-surface-800); }
+
+.playground .form-actions { display: flex; justify-content: flex-start; margin-top: 1rem; width: auto; }
+
+.playground .p-formkit-columns > .span-all,
+.playground .p-formkit-columns > h3 { grid-column: 1 / -1; }
+
+/* the module's `.formkit-form .formkit-label` (bold, 0.8rem) comes later in the cascade: one class more wins */
+.playground .formkit-form .formkit-label { font-weight: 600; font-size: 0.875rem; }

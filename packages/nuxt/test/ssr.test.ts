@@ -55,4 +55,30 @@ describe('ssr without a formkit.config.ts', async () => {
     expect(first.length).toBeGreaterThan(0)
     expect(second).toEqual(first)
   })
+
+  it('renders the output, columns and anchor sections', async () => {
+    const html = await $fetch<string>('/')
+    for (const type of ['formOutputNumber', 'formOutputBoolean', 'formOutputList'])
+      expect(html).toContain(`data-type="${type}"`)
+    expect(html).toContain('p-formkit-columns-2')
+    expect(html).toContain('p-formkit-columns-3')
+    expect(html).toContain('Yes')
+    expect(html).toContain('87.50%')
+    for (const id of ['data-edit', 'outputs', 'extend'])
+      expect(html).toContain(`id="${id}"`)
+  })
+
+  it('resolves the OpenVue components the page uses (no unresolved tags)', async () => {
+    const html = await $fetch<string>('/')
+    for (const cls of ['p-card', 'p-tag', 'p-selectbutton'])
+      expect(html).toContain(cls)
+    // an unresolved component is rendered as its raw tag (`<fieldset>` is a real element, OpenVue's Fieldset renders one)
+    expect(html).not.toMatch(/<(card|tag|message|divider|selectbutton)[\s>]/i)
+  })
+
+  it('translates the DataEdit buttons (en)', async () => {
+    const html = await $fetch<string>('/')
+    expect(html).toMatch(/p-button-label[^>]*>Save</)
+    expect(html).not.toContain('Enregistrer')
+  })
 })
