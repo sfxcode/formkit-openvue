@@ -101,7 +101,7 @@ const messages = {
       pluginText: 'The `plugins` option adds a FormKit plugin to every form.',
       demo: 'Type with spaces',
       trimmed: 'Trimmed value',
-      pluginNote: 'The plugin trims the initial value right away and what you type when the field loses focus.',
+      pluginNote: 'The plugin trims the initial value right away and everything you type.',
     },
     setup: {
       title: 'Zero config & SSR',
@@ -246,7 +246,7 @@ const messages = {
       pluginText: 'Die Option `plugins` fügt jedem Formular ein FormKit-Plugin hinzu.',
       demo: 'Mit Leerzeichen tippen',
       trimmed: 'Getrimmter Wert',
-      pluginNote: 'Das Plugin trimmt den Startwert sofort und Eingaben, wenn das Feld den Fokus verliert.',
+      pluginNote: 'Das Plugin trimmt den Startwert sofort und alle Eingaben.',
     },
     setup: {
       title: 'Ohne Konfiguration & SSR',
@@ -391,7 +391,7 @@ const messages = {
       pluginText: 'L’option `plugins` ajoute un plugin FormKit à chaque formulaire.',
       demo: 'Tapez avec des espaces',
       trimmed: 'Valeur nettoyée',
-      pluginNote: 'Le plugin nettoie la valeur initiale tout de suite et la saisie quand le champ perd le focus.',
+      pluginNote: 'Le plugin nettoie la valeur initiale tout de suite et toute la saisie.',
     },
     setup: {
       title: 'Sans configuration & SSR',

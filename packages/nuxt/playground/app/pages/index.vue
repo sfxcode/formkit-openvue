@@ -491,7 +491,7 @@ const demoText = ref('')
             <pre class="code">{{ pluginsOption }}</pre>
             <pre class="code">{{ pluginExcerpt }}</pre>
             <FormKit v-model="demoText" type="formInputText" :label="t('app.extend.demo')" />
-            <FormKit type="formOutputText" :label="t('app.extend.trimmed')" :value="`&quot;${demoText}&quot;`" />
+            <FormKit type="formOutputText" :label="t('app.extend.trimmed')" :model-value="`&quot;${demoText}&quot;`" />
             <p class="muted">
               {{ t('app.extend.pluginNote') }}
             </p>
