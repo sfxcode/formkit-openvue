@@ -1,5 +1,5 @@
 import type { NuxtModule } from '@nuxt/schema'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { addComponent, addImports, addPlugin, createResolver, defineNuxtModule, hasNuxtModule, resolvePath, useLogger } from '@nuxt/kit'
@@ -89,6 +89,15 @@ interface ModuleNuxt { options: { rootDir: string, buildDir: string, formkitOpen
 
 const themeFile = (buildDir: string) => join(buildDir, 'formkit-openvue', 'theme.mjs')
 
+// Rewritten on every template regeneration (Nuxt empties the build directory between its phases), but only when the
+// content changed: an identical rewrite still touches the file, and the dev server's watcher reloads the app for it.
+function writeIfChanged(file: string, content: string) {
+  if (existsSync(file) && readFileSync(file, 'utf8') === content)
+    return
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, content)
+}
+
 function themeSource(presetPath: string, darkModeSelector: string | false | undefined) {
   const options = darkModeSelector === false
     ? '{}'
@@ -119,7 +128,7 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
     const { options } = nuxt as unknown as ModuleNuxt
     const primevue = options.primevue
     const appTheme = primevue && (primevue.importTheme || primevue.options?.theme !== undefined || primevue.options?.unstyled)
-    const defaults = options.formkitOpenVue?.theme === false || appTheme
+    const theme = options.formkitOpenVue?.theme === false || appTheme
       ? {}
       : {
           importTheme: {
@@ -127,6 +136,10 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
             from: themeFile(options.buildDir),
           },
         }
+    // `autoImport: false`: @openvue/nuxt-module registers every component through Nuxt (`addComponent`) either way;
+    // its default `autoImport: true` adds unplugin-vue-components on top, a second resolver for the same names that
+    // keeps its own state in the dev server. One resolver (Nuxt's) is enough, the app can still turn it on.
+    const defaults = { autoImport: false, ...theme }
     return {
       '@openvue/nuxt-module': { version: '^1.2.0', defaults },
     }
@@ -165,10 +178,7 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
       const preset = options.theme?.preset ?? 'aura'
       const presetPath = fileURLToPath(import.meta.resolve(`@openvue/themes/${preset}`))
       const file = themeFile((nuxt as unknown as ModuleNuxt).options.buildDir)
-      const write = () => {
-        mkdirSync(dirname(file), { recursive: true })
-        writeFileSync(file, themeSource(presetPath, options.theme?.darkModeSelector))
-      }
+      const write = () => writeIfChanged(file, themeSource(presetPath, options.theme?.darkModeSelector))
       write()
       nuxt.hook('modules:done', write)
       nuxt.hook('build:before', write)
@@ -187,21 +197,18 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
       const plugins = await Promise.all((options.plugins ?? []).map(path => resolvePath(path)))
       const userConfig = findUserFormKitConfig((nuxt as unknown as ModuleNuxt).options.rootDir)
       const file = join((nuxt as unknown as ModuleNuxt).options.buildDir, 'formkit-openvue', 'formkit.config.mjs')
-      const write = () => {
-        mkdirSync(dirname(file), { recursive: true })
-        writeFileSync(file, formKitConfigSource({
-          libraryPath,
-          mergePath: resolver.resolve('./runtime/mergeConfig'),
-          userConfig,
-          i18nPath,
-          locales: knownLocales,
-          locale: options.locale,
-          autoAnimate: options.autoAnimate,
-          diagnostics: options.diagnostics,
-          inputs,
-          plugins,
-        }))
-      }
+      const write = () => writeIfChanged(file, formKitConfigSource({
+        libraryPath,
+        mergePath: resolver.resolve('./runtime/mergeConfig'),
+        userConfig,
+        i18nPath,
+        locales: knownLocales,
+        locale: options.locale,
+        autoAnimate: options.autoAnimate,
+        diagnostics: options.diagnostics,
+        inputs,
+        plugins,
+      }))
       write()
       // Nuxt empties the build directory between its phases
       nuxt.hook('modules:done', write)
@@ -212,10 +219,7 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
     else {
       // the runtime plugin imports it either way
       const file = join((nuxt as unknown as ModuleNuxt).options.buildDir, 'formkit-openvue', 'formkit.config.mjs')
-      const write = () => {
-        mkdirSync(dirname(file), { recursive: true })
-        writeFileSync(file, 'export default () => ({})\n')
-      }
+      const write = () => writeIfChanged(file, 'export default () => ({})\n')
       write()
       nuxt.hook('modules:done', write)
       nuxt.hook('build:before', write)
