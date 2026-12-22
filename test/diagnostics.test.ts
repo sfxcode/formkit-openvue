@@ -3,7 +3,7 @@ import { FormKit } from '@formkit/vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick } from 'vue'
 import { FormKitOpenVue } from '../src'
-import { resetDiagnostics, warnInvalidColumns } from '../src/utils/diagnostics'
+import { resetDiagnostics } from '../src/utils/diagnostics'
 
 async function mountWith(type: string, options?: FormKitOpenVueOptions) {
   const app = createApp(defineComponent({
@@ -46,16 +46,8 @@ describe('diagnostics', () => {
     expect(messages().some((m: string) => m.includes('"autoanimate"'))).toBe(true)
   })
 
-  it('warns about invalid columns', () => {
-    warnInvalidColumns(5, 'FormKitDataEdit')
-    warnInvalidColumns(5, 'FormKitDataEdit')
-    warnInvalidColumns(2, 'FormKitDataEdit')
-    expect(messages()).toHaveLength(1)
-  })
-
   it('is silent when diagnostics is false', async () => {
     await mountWith('formDoesNotExist', { diagnostics: false, autoanimate: 1 } as any)
-    warnInvalidColumns(5, 'FormKitDataEdit')
     expect(messages()).toHaveLength(0)
   })
 })

@@ -65,9 +65,6 @@ describe('formKitOpenVue plugin', () => {
         type: name,
         id: `n-${name}`,
         name,
-        value: name === 'formOutputDuration'
-          ? '1h'
-          : undefined,
       }))),
     })
     app.use(FormKitOpenVue, {

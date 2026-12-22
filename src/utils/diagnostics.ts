@@ -1,6 +1,5 @@
 /// <reference types="vite/client" />
 import type { FormKitNode, FormKitPlugin } from '@formkit/core'
-import { isValidColumns } from './columnsClass'
 
 // Dev-only warnings for failures that are otherwise silent (unregistered input type, misspelled option,
 // invalid `columns`). Never active in a production build; the `import.meta.env.DEV` check is repeated
@@ -67,13 +66,6 @@ export function warnUnknownOptions(options: object): void {
     if (!knownOptions.has(key))
       warnOnce(`Unknown option "${key}" was passed to FormKitOpenVue and is ignored by openvue. Put FormKit config options under \`config\`; check the spelling of "${key}".`)
   }
-}
-
-/** Warn when `columns` is not 1-4 (FormKitDataEdit / FormKitDataView render no grid for other values). */
-export function warnInvalidColumns(columns: unknown, component: string): void {
-  if (!import.meta.env.DEV || !enabled || isValidColumns(columns))
-    return
-  warnOnce(`${component}: columns must be 1, 2, 3 or 4, got ${JSON.stringify(columns)}.`)
 }
 
 /** FormKit plugin: warn when an input `type` has no registered definition (typo or missing FormKitOpenVue/inputs). */
