@@ -62,6 +62,10 @@ import config from './formkit.config'
 app.use(plugin, defaultConfig(config))
 ```
 
+### Diagnostics
+
+In development, `FormKitOpenVue` prints a single `console.warn` (prefixed `[formkit-openvue]`, once per message) for failures that would otherwise be silent: an input `type` that is not registered (typo, or missing `FormKitOpenVue` / `inputs`), an unknown option passed to `FormKitOpenVue`, and a `columns` value outside 1-4 (via the `warnInvalidColumns` helper). Nothing is emitted in production builds. Disable with `app.use(FormKitOpenVue, { diagnostics: false })`.
+
 The previous setup `defaultConfig({ inputs: formInputs })` keeps working unchanged.
 
 ## Usage

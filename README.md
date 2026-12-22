@@ -142,9 +142,14 @@ app.use(FormKitOpenVue, {
   autoAnimate: { options: { duration: 150 } }, // or false to disable
   inputs: { myInput },             // your own FormKit inputs
   plugins: [myPlugin],             // appended to the default plugins
+  diagnostics: false,              // dev-only warnings for silent no-ops (default true)
   rules: { myRule },               // any other FormKit config option (or use `config: {...}`)
 })
 ```
+
+### Diagnostics
+
+In development, `FormKitOpenVue` prints a single `console.warn` (prefixed `[formkit-openvue]`, once per message) for failures that would otherwise be silent: an input `type` that is not registered (typo, or missing `FormKitOpenVue` / `inputs`), an unknown option passed to `FormKitOpenVue`, and a `columns` value outside 1-4 (via the `warnInvalidColumns` helper). Nothing is emitted in production builds. Disable with `app.use(FormKitOpenVue, { diagnostics: false })`.
 
 A `formkit.config.ts` is only needed if you want to share custom rules, messages or other FormKit options in one file. Use `createOpenVueFormKitConfig` to get the merged config:
 

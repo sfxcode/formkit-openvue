@@ -7,6 +7,7 @@ import { createMultiStepPlugin } from '@formkit/addons'
 import { de, en } from '@formkit/i18n'
 import { defaultConfig, plugin } from '@formkit/vue'
 import { formInputs, formOutputs } from '../definitions'
+import { diagnosticsPlugin, setDiagnostics, warnUnknownOptions } from '../utils/diagnostics'
 import { addFormAsteriskPlugin } from './asterisk'
 import { createAutoAnimatePlugin } from './autoAnimate'
 
@@ -28,6 +29,8 @@ export interface FormKitOpenVueOptions extends DefaultConfigOptions {
   inputs?: DefaultConfigOptions['inputs']
   /** Additional plugins, appended to the default plugins. */
   plugins?: FormKitPlugin[]
+  /** Dev-only console warnings for silent no-ops (unregistered input type, unknown option, ...). Default `true`. */
+  diagnostics?: boolean
   /** Remaining FormKit default config options (rules, messages, ...), wins over defaults. */
   config?: DefaultConfigOptions
 }
@@ -44,7 +47,9 @@ const defaultAutoAnimateTargets: AutoAnimateTargets = {
  * User values are merged over the defaults.
  */
 export function createOpenVueFormKitConfig(overrides: FormKitOpenVueOptions = {}): DefaultConfigOptions {
-  const { locales, locale, autoAnimate = true, inputs, plugins, config, ...rest } = overrides
+  const { locales, locale, autoAnimate = true, inputs, plugins, config, diagnostics = true, ...rest } = overrides
+  setDiagnostics(diagnostics)
+  warnUnknownOptions(overrides)
 
   const animate = typeof autoAnimate === 'object'
     ? autoAnimate
@@ -63,6 +68,8 @@ export function createOpenVueFormKitConfig(overrides: FormKitOpenVueOptions = {}
     ))
   }
   defaultPlugins.push(addFormAsteriskPlugin, createMultiStepPlugin())
+  if (import.meta.env.DEV && diagnostics)
+    defaultPlugins.push(diagnosticsPlugin)
 
   const { plugins: configPlugins, inputs: configInputs, locales: configLocales, ...configRest } = config ?? {}
 
