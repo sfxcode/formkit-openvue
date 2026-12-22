@@ -69,13 +69,29 @@ The package is ESM-only and ships its components as `.vue` source files, so a bu
 
 ```ts
 // vite.config.ts (SSR)
-export default defineConfig({ ssr: { noExternal: ['@sfxcode/formkit-openvue'] } })
+export default defineConfig({
+  ssr: {
+    noExternal: ['@sfxcode/formkit-openvue']
+  }
+})
 
 // vitest.config.ts
-export default defineConfig({ test: { server: { deps: { inline: ['@sfxcode/formkit-openvue'] } } } })
+export default defineConfig({
+  test: {
+    server: {
+      deps: {
+        inline: ['@sfxcode/formkit-openvue']
+      }
+    }
+  }
+})
 
 // nuxt.config.ts
-export default defineNuxtConfig({ build: { transpile: ['@sfxcode/formkit-openvue'] } })
+export default defineNuxtConfig({
+  build: {
+    transpile: ['@sfxcode/formkit-openvue']
+  }
+})
 ```
 
 `require()` is not supported.
