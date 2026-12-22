@@ -1,4 +1,20 @@
 
+## v1.2.1
+
+[compare changes](https://github.com/sfxcode/formkit-openvue/compare/v1.2.0...v1.2.1)
+
+### 🩹 Fixes
+
+- **nuxt:** List each configured locale once ([d1befea](https://github.com/sfxcode/formkit-openvue/commit/d1befea))
+
+### 📖 Documentation
+
+- **nuxt:** Make the config examples valid TypeScript ([0b4d35a](https://github.com/sfxcode/formkit-openvue/commit/0b4d35a))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.2.0
 
 [compare changes](https://github.com/sfxcode/formkit-openvue/compare/v1.1.0...v1.2.0)
