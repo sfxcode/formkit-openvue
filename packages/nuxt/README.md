@@ -33,6 +33,15 @@ That is all: `<FormKit type="formInputText" name="email" />`, `formOutputText`, 
 
 The module registers FormKit (`FormKit`, `FormKitSchema`, `FormKitMessages`, `FormKitSummary`), `FormKitDataEdit` and `FormKitDataView`, auto-imports the public composables (`useFormInputs`, `useFormKitRepeater` (deprecated), `useFormKitSchema`, `useInputEditor`, `useInputEditorSchema`), adds the stylesheets (`@sfxcode/formkit-openvue/dist/style.css`, `@openvue/openicons`, FormKit multi-step CSS), registers the OpenVue components the inputs render, and installs a minimal `vue-i18n` (needed by the outputs) when your app has none.
 
+## One language for the app, FormKit and OpenVue
+
+The module follows the app's vue-i18n locale (`@nuxtjs/i18n`, or the minimal instance it installs). When the locale changes, FormKit switches to the same locale (`$formkit.setLocale`, add more with the `locales` option) and OpenVue gets translated strings for its calendar, password hints and empty messages (built in for `de` and `fr`; `en` and any locale without a preset keep the OpenVue defaults). You only change the locale:
+
+```ts
+const { locale } = useI18n()
+locale.value = 'de' // app texts, FormKit messages and OpenVue strings
+```
+
 ## Options
 
 Configured under `formkitOpenVue` in `nuxt.config.ts`.

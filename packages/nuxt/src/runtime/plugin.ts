@@ -2,6 +2,7 @@ import { defaultConfig, plugin, resetCount, ssrComplete } from '@formkit/vue'
 import { useFormInputs } from '@sfxcode/formkit-openvue'
 import { defineNuxtPlugin, useRuntimeConfig } from '#app'
 import { createFallbackI18n } from './i18n'
+import { watchAppLocale } from './localeSync'
 
 export default defineNuxtPlugin({
   name: 'formkit-openvue',
@@ -29,5 +30,12 @@ export default defineNuxtPlugin({
       ssrComplete(nuxtApp.vueApp)
     })
     vueApp.use(plugin, defaultConfig(createConfig()))
+
+    // One language for the whole app: the vue-i18n locale drives FormKit's messages and OpenVue's strings
+    const globals = vueApp.config.globalProperties as Record<string, any>
+    watchAppLocale(globals.$i18n, {
+      formkit: globals.$formkit,
+      openvueConfig: globals.$primevue?.config,
+    })
   },
 })

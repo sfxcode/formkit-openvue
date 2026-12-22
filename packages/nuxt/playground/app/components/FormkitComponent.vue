@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
 // Port of the playground page of formkit-primevue-nuxt (useFormKitSchema is auto-imported)
 const { addElement } = useFormKitSchema()
+const { t } = useI18n()
 
 const options = [
   { label: 'Every page load', value: 'refresh' },
@@ -165,7 +168,7 @@ async function submitHandler() {
 
 <template>
   <div>
-    <h2>FormKit DataEdit with OpenVue inputs</h2>
+    <h2>{{ t('app.title') }}</h2>
     <div v-if="data">
       <FormKitDataEdit
         id="FormKitDataEdit1"
@@ -175,7 +178,7 @@ async function submitHandler() {
         :show-reset="true"
         :debug-schema="false"
         :debug-data="true"
-        submit-label="Save"
+        :submit-label="t('app.save')"
         @data-saved="submitHandler"
         @on-reset="() => { console.log('reset triggered') }"
       />
