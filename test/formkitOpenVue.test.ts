@@ -26,6 +26,26 @@ describe('createOpenVueFormKitConfig', () => {
     expect(config.locale).toBe('en')
   })
 
+  it('deep-merges user locales over the built-in locales', () => {
+    const fr = {
+      ui: { submit: 'Envoyer' },
+    }
+    const config = createOpenVueFormKitConfig({
+      locales: {
+        en: {
+          validation: { required: 'x' },
+        },
+        fr,
+      } as any,
+    })
+    const en = config.locales!.en as any
+    expect(en.validation.required).toBe('x')
+    expect(en.validation.email).toBeDefined()
+    expect(en.ui.add).toBeDefined()
+    expect(config.locales!.de).toBeDefined()
+    expect(config.locales!.fr).toEqual(fr)
+  })
+
   it('merges user values over defaults', () => {
     const custom = { type: 'input' as const, schema: [] }
     const userPlugin = () => {}

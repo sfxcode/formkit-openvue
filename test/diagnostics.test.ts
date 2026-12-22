@@ -55,6 +55,33 @@ describe('diagnostics', () => {
     expect(messages().some((m: string) => m.includes('"rootClasses"'))).toBe(true)
   })
 
+  it('accepts the FormKit alias and schemaAlias options', () => {
+    createApp({
+      render: () => null,
+    }).use(FormKitOpenVue, { alias: 'Fk', schemaAlias: 'FkSchema' } as any)
+    expect(messages()).toHaveLength(0)
+  })
+
+  it('warns once per key when top-level options are nested in config', () => {
+    const options = {
+      config: {
+        rules: {},
+        locale: 'de',
+        rootClasses: () => ({}),
+      },
+    } as any
+    createApp({
+      render: () => null,
+    }).use(FormKitOpenVue, options)
+    createApp({
+      render: () => null,
+    }).use(FormKitOpenVue, options)
+    const found = messages().filter((m: string) => m.includes('inside `config`'))
+    expect(found).toHaveLength(2)
+    expect(found.some((m: string) => m.includes('"rules"') && m.includes('top-level `rules`'))).toBe(true)
+    expect(found.some((m: string) => m.includes('"locale"'))).toBe(true)
+  })
+
   it('does not throw and disables diagnostics when process is undefined', () => {
     vi.stubGlobal('process', undefined)
     try {

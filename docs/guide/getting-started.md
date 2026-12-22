@@ -28,7 +28,7 @@ Options are merged over the defaults (your inputs and plugins are appended, your
 ```ts
 app.use(FormKitOpenVue, {
   locale: 'de', // active locale (default 'en')
-  locales: { fr }, // added to de/en
+  locales: { fr }, // merged over de/en (override single messages, or add a locale)
   autoAnimate: {
     options: { duration: 150 }
   }, // or false to disable

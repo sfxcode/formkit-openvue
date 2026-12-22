@@ -63,7 +63,7 @@ To simplify the build of a repeater you can use:
 
 ```vue
 <script setup lang='ts'>
-import { useFormKitRepeater } from '@sfxcode/formkit-openvue/comosables'
+import { useFormKitRepeater } from '@sfxcode/formkit-openvue/composables'
 
 const { addInsertButton, addGroupButtons, addListGroupFunctions } = useFormKitRepeater()
 </script>

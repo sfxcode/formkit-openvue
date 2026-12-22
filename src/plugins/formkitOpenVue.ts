@@ -7,7 +7,7 @@ import { createMultiStepPlugin } from '@formkit/addons'
 import { de, en } from '@formkit/i18n'
 import { defaultConfig, plugin } from '@formkit/vue'
 import { formInputs, formOutputs } from '../definitions'
-import { diagnosticsPlugin, isDev, setDiagnostics, warnUnknownOptions } from '../utils/diagnostics'
+import { diagnosticsPlugin, setDiagnostics, warnUnknownOptions } from '../utils/diagnostics'
 import { addFormAsteriskPlugin } from './asterisk'
 import { createAutoAnimatePlugin } from './autoAnimate'
 
@@ -19,7 +19,7 @@ export interface OpenVueAutoAnimateOptions {
 }
 
 export interface FormKitOpenVueOptions extends DefaultConfigOptions {
-  /** Locale messages, merged over the built-in `de` and `en`. */
+  /** Locale messages, deep-merged over the built-in `de` and `en` (per locale, `validation` and `ui` per message). */
   locales?: DefaultConfigOptions['locales']
   /** Active locale, default `en`. */
   locale?: string
@@ -40,6 +40,30 @@ const defaultAutoAnimateTargets: AutoAnimateTargets = {
   global: ['outer', 'inner'],
   form: ['form'],
   formRepeater: ['input'],
+}
+
+type Locales = NonNullable<DefaultConfigOptions['locales']>
+
+/** Merge user locales over the built-in `de` and `en`: per locale, with `validation` and `ui` merged one level deeper. */
+function mergeLocales(user: Locales = {}): Locales {
+  const merged: Record<string, any> = { de, en }
+  for (const [key, value] of Object.entries(user)) {
+    const base: Record<string, any> = merged[key] ?? {}
+    const next: Record<string, any> = {
+      ...base,
+      ...value,
+    }
+    for (const section of ['validation', 'ui']) {
+      if (base[section] && (value as Record<string, any>)[section]) {
+        next[section] = {
+          ...base[section],
+          ...(value as Record<string, any>)[section],
+        }
+      }
+    }
+    merged[key] = next
+  }
+  return merged as Locales
 }
 
 /**
@@ -68,8 +92,13 @@ export function createOpenVueFormKitConfig(overrides: FormKitOpenVueOptions = {}
     ))
   }
   defaultPlugins.push(addFormAsteriskPlugin, createMultiStepPlugin())
-  if (isDev() && diagnostics)
-    defaultPlugins.push(diagnosticsPlugin)
+  try {
+    // Inline guard so bundlers drop diagnostics from production builds; see utils/diagnostics.ts.
+    // eslint-disable-next-line node/prefer-global/process
+    if (process.env.NODE_ENV !== 'production' && diagnostics)
+      defaultPlugins.push(diagnosticsPlugin)
+  }
+  catch {}
 
   return {
     locale: 'en',
@@ -77,11 +106,7 @@ export function createOpenVueFormKitConfig(overrides: FormKitOpenVueOptions = {}
     ...(locale
       ? { locale }
       : {}),
-    locales: {
-      de,
-      en,
-      ...locales,
-    },
+    locales: mergeLocales(locales),
     inputs: {
       ...formInputs,
       ...formOutputs,
