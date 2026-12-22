@@ -196,6 +196,20 @@ describe('unknown locales', () => {
     })
   })
 
+  it('lists every name once', () => {
+    expect(splitLocales([
+      'de',
+      'fr',
+      'fr',
+      'zh-CN',
+      'zh-CN',
+      'de',
+    ], ['fr'])).toEqual({
+      known: ['de', 'fr'],
+      unknown: ['zh-CN'],
+    })
+  })
+
   it('imports only the known names', () => {
     const { known } = splitLocales(['fr', 'zh-CN', 'zh-TW'], ['fr', 'zh', 'zh-TW'])
     const source = formKitConfigSource({

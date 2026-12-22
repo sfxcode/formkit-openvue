@@ -33,7 +33,7 @@ const localeExport = (name: string) => name.replace(/-([A-Z0-9])/gi, (_, char: s
 export function splitLocales(wanted: string[] = [], available: string[] = []) {
   const known: string[] = []
   const unknown: string[] = []
-  for (const name of wanted) {
+  for (const name of new Set(wanted)) {
     if (name === 'en' || name === 'de' || available.includes(name))
       known.push(name)
     else

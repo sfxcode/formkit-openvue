@@ -230,7 +230,9 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
       ...(nuxt.options.runtimeConfig.public.formkitOpenVue as Record<string, unknown> | undefined),
       autoRegister: options.autoRegister ?? true,
       locale: options.locale ?? 'en',
-      locales: ['en', 'de', 'fr', ...knownLocales],
+      locales: [
+        ...new Set(['en', 'de', 'fr', ...knownLocales]),
+      ],
       syncLocale: options.syncLocale ?? true,
       openvueLocales: options.openvueLocales ?? {},
     }
