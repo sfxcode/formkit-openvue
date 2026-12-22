@@ -41,9 +41,6 @@ importers:
       marked:
         specifier: ^18.4.2
         version: 18.4.2
-      openvue:
-        specifier: ^1.2.0
-        version: 1.2.0(vue@3.5.48(typescript@6.0.3))
       vue-i18n:
         specifier: ^11.5.3
         version: 11.5.3(vue@3.5.48(typescript@6.0.3))
@@ -90,6 +87,9 @@ importers:
       mkdist:
         specifier: ^2.4.1
         version: 2.4.1(sass@2.2.0)(typescript@6.0.3)(vue-sfc-transformer@0.3.7(@volar/typescript@2.4.35(typescript@6.0.3))(@vue/compiler-core@3.5.48)(@vue/language-core@3.4.4)(esbuild@0.28.2)(rolldown@1.5.1)(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3)))(vue-tsc@3.4.4(typescript@6.0.3))(vue@3.5.48(typescript@6.0.3))
+      openvue:
+        specifier: ^1.2.0
+        version: 1.2.0(vue@3.5.48(typescript@6.0.3))
       sass:
         specifier: ^2.2.0
         version: 2.2.0
