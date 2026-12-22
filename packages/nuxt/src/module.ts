@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { addComponent, addImports, addPlugin, createResolver, defineNuxtModule, hasNuxtModule, resolvePath, useLogger } from '@nuxt/kit'
-import { formKitConfigSource } from './formkit-config-source'
+import { formKitConfigSource, splitLocales } from './formkit-config-source'
 import { formKitComponents, libraryComponents, publicComposables } from './public-api'
 import { findUserFormKitConfig } from './user-config'
 
@@ -19,7 +19,7 @@ export interface ModuleOptions {
    */
   autoRegister?: boolean
   /**
-   * More languages FormKit knows, by their `@formkit/i18n` name (`['fr', 'zh-CN']`); `de` and `en` are built in.
+   * More languages FormKit knows, by their `@formkit/i18n` name (`['fr', 'zh']`); `de` and `en` are built in.
    * Your own `formkit.config.ts` can add more (`locales`), they are merged. Needs `autoRegister`.
    * @default []
    */
@@ -29,6 +29,18 @@ export interface ModuleOptions {
    * @default 'en'
    */
   locale?: string
+  /**
+   * Make the app's vue-i18n locale drive FormKit (`setLocale`) and the OpenVue strings (calendar, hints).
+   * Needs `autoRegister`.
+   * @default true
+   */
+  syncLocale?: boolean
+  /**
+   * OpenVue (PrimeVue style) locale strings by locale code, laid over the built-in `de` and `fr` presets
+   * (`{ it: { today: 'Oggi' } }`). Must be JSON.
+   * @default {}
+   */
+  openvueLocales?: Record<string, Record<string, any>>
   /**
    * `false` disables auto animation, an object (`{ options, targets }`, as for the library) customizes it.
    * Needs `autoRegister`.
@@ -74,6 +86,8 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
   defaults: {
     autoRegister: true,
     locales: [],
+    syncLocale: true,
+    openvueLocales: {},
     autoAnimate: true,
     diagnostics: true,
     inputs: {},
@@ -99,6 +113,9 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
     // Resolved from this module, whatever the consumer hoists.
     const resolveFromHere = (name: string) => fileURLToPath(import.meta.resolve(name))
     const libraryPath = resolveFromHere(LIBRARY)
+    // The runtime plugin imports `@formkit/vue` by its bare name (the consumer's resolution), the components come from
+    // here. A package manager that installs two copies would split them; it is a dependency of this module and of the
+    // library with the same range, so one copy is the normal case and aliasing a public package name is not worth it.
     const formKitVuePath = resolveFromHere('@formkit/vue')
 
     // The library ships `.vue` sources and imports `openvue` subpaths: bundle it instead of leaving it to Node (SSR).
@@ -114,15 +131,14 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
       ],
     }
 
+    let knownLocales: string[] = []
     if (options.autoRegister) {
       const i18nPath = fileURLToPath(import.meta.resolve('@formkit/i18n'))
-      const wanted = (options.locales ?? []).filter(name => name !== 'en' && name !== 'de')
-      if (wanted.length) {
-        const { locales } = await import(i18nPath) as { locales: Record<string, unknown> }
-        const unknown = wanted.filter(name => !(name in locales))
-        if (unknown.length)
-          logger.warn(`formkitOpenVue.locales: unknown @formkit/i18n locale(s) ${unknown.map(name => `"${name}"`).join(', ')}, skipped. Known: ${Object.keys(locales).join(', ')}.`)
-      }
+      const { locales } = await import(i18nPath) as { locales: Record<string, unknown> }
+      const { known, unknown } = splitLocales(options.locales, Object.keys(locales))
+      knownLocales = known
+      if (unknown.length)
+        logger.warn(`formkitOpenVue.locales: unknown @formkit/i18n locale(s) ${unknown.map(name => `"${name}"`).join(', ')}, skipped. Known: ${Object.keys(locales).join(', ')}.`)
       const inputs = Object.fromEntries(await Promise.all(Object.entries(options.inputs ?? {}).map(async ([name, path]) => [name, await resolvePath(path)])))
       const plugins = await Promise.all((options.plugins ?? []).map(path => resolvePath(path)))
       const userConfig = findUserFormKitConfig((nuxt as unknown as ModuleNuxt).options.rootDir)
@@ -134,7 +150,7 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
           mergePath: resolver.resolve('./runtime/mergeConfig'),
           userConfig,
           i18nPath,
-          locales: options.locales,
+          locales: knownLocales,
           locale: options.locale,
           autoAnimate: options.autoAnimate,
           diagnostics: options.diagnostics,
@@ -166,6 +182,9 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
       ...(nuxt.options.runtimeConfig.public.formkitOpenVue as Record<string, unknown> | undefined),
       autoRegister: options.autoRegister ?? true,
       locale: options.locale ?? 'en',
+      locales: ['en', 'de', 'fr', ...knownLocales],
+      syncLocale: options.syncLocale ?? true,
+      openvueLocales: options.openvueLocales ?? {},
     }
 
     addPlugin(resolver.resolve('./runtime/plugin'))

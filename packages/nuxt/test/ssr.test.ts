@@ -32,6 +32,12 @@ describe('ssr without a formkit.config.ts', async () => {
     expect(await $fetch<string>('/')).toContain('Valider')
   })
 
+  it('formats outputs in the configured locale (fr: EUR, decimal comma)', async () => {
+    const html = await $fetch<string>('/')
+    expect(html).toMatch(/1\s234,50\s€/)
+    expect(html).not.toContain('$1,234.50')
+  })
+
   it('generates the same input ids on every request', async () => {
     const ids = (html: string) => [
       ...html.matchAll(/\bid="(input_\d+)"/g),

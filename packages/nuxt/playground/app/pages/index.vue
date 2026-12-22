@@ -51,6 +51,7 @@ const schema = [
       <FormKitSchema :schema="schema" :data="data" />
     </FormKit>
     <FormKit type="formOutputText" label="Name (output)" :value="data.name" />
+    <FormKit type="formOutputNumber" label="Price (output)" format="currency" :value="1234.5" />
     <FormKitDataEdit :data="data" :schema="schema" :columns="2" />
   </main>
 </template>

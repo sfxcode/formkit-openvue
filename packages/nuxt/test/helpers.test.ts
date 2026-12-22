@@ -2,7 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
-import { formKitConfigSource } from '../src/formkit-config-source'
+import { formKitConfigSource, splitLocales } from '../src/formkit-config-source'
 import { publicComposables } from '../src/public-api'
 import { createFallbackI18n } from '../src/runtime/i18n'
 import { mergeFormKitConfig } from '../src/runtime/mergeConfig'
@@ -185,6 +185,56 @@ describe('formKitConfigSource', () => {
     expect(source).not.toContain('Object.fromEntries')
     expect(source).toContain('"counter": ownInput0')
     expect(source).toContain('typeof userConfig === \'function\'')
+  })
+})
+
+describe('unknown locales', () => {
+  it('splits the wanted names by what @formkit/i18n has', () => {
+    expect(splitLocales(['fr', 'zh-CN', 'zh-TW', 'en'], ['fr', 'zh', 'zh-TW'])).toEqual({
+      known: ['fr', 'zh-TW', 'en'],
+      unknown: ['zh-CN'],
+    })
+  })
+
+  it('imports only the known names', () => {
+    const { known } = splitLocales(['fr', 'zh-CN', 'zh-TW'], ['fr', 'zh', 'zh-TW'])
+    const source = formKitConfigSource({
+      libraryPath: '/lib/index.js',
+      mergePath: '/mod/mergeConfig.js',
+      i18nPath: '/i18n.js',
+      locales: known,
+    })
+    expect(source).toContain('import { fr as ownLocale0, zhTW as ownLocale1 } from "/i18n.js"')
+    expect(source).not.toContain('zhCN')
+    expect(source).not.toContain('zh-CN')
+  })
+})
+
+describe('createFallbackI18n formats', () => {
+  const date = new Date(Date.UTC(2024, 2, 5, 12))
+  it('fr: EUR, French dates, Oui/Non, without warnings', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { global } = createFallbackI18n('fr')
+    expect(global.n(1234.5, 'currency')).toMatch(/1\s234,50\s€/)
+    expect(global.d(date, 'short')).toBe('05/03/2024')
+    expect(global.t('formkit.form.true')).toBe('Oui')
+    expect(global.t('formkit.form.false')).toBe('Non')
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+  })
+
+  it('en-US and regional codes use the language and a sensible currency', () => {
+    const us = createFallbackI18n('en-US').global
+    expect(us.n(1234.5, 'currency')).toBe('$1,234.50')
+    expect(us.d(date, 'short')).toBe('03/05/2024')
+    expect(us.t('formkit.form.true')).toBe('Yes')
+    expect(createFallbackI18n('fr-CA').global.t('formkit.form.false')).toBe('Non')
+    expect(createFallbackI18n('en-GB').global.n(1, 'currency')).toContain('£')
+  })
+
+  it('registers extra locales', () => {
+    expect(createFallbackI18n('en', ['it']).global.n(1234.5, 'currency')).toBeTypeOf('string')
+    expect(createFallbackI18n('it', ['it']).global.n(1234.5, 'currency')).toMatch(/1\.?234,50\s€/)
   })
 })
 

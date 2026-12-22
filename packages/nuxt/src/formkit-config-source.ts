@@ -9,7 +9,7 @@ export interface FormKitConfigSourceOptions {
   userConfig?: string
   /** Absolute path of `@formkit/i18n`, to look up the locales to register. */
   i18nPath?: string
-  /** Locale names (`@formkit/i18n` keys, e.g. `de`, `zh-CN`) to register on top of the built-in `de` and `en`. */
+  /** Locale names (`@formkit/i18n` keys, e.g. `de`, `zh-TW`) to register on top of the built-in `de` and `en`. */
   locales?: string[]
   /** Active locale. */
   locale?: string
@@ -28,6 +28,19 @@ const specifier = (path: string) => JSON.stringify(path.replaceAll('\\', '/'))
 // A `@formkit/i18n` locale name (`fr`, `zh-TW`) and the named export for it (`fr`, `zhTW`).
 const localeName = /^[a-z]{2,3}(?:-[A-Za-z0-9]+)*$/
 const localeExport = (name: string) => name.replace(/-([A-Z0-9])/gi, (_, char: string) => char.toUpperCase())
+
+/** Split the wanted locale names into those `@formkit/i18n` has (or that are built in) and the unknown ones. */
+export function splitLocales(wanted: string[] = [], available: string[] = []) {
+  const known: string[] = []
+  const unknown: string[] = []
+  for (const name of wanted) {
+    if (name === 'en' || name === 'de' || available.includes(name))
+      known.push(name)
+    else
+      unknown.push(name)
+  }
+  return { known, unknown }
+}
 
 export function formKitConfigSource(options: FormKitConfigSourceOptions): string {
   const locales = (options.locales ?? []).filter(name => name !== 'en' && name !== 'de' && localeName.test(name))

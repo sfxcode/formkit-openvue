@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { nextTick, ref } from 'vue'
+import { effectScope, nextTick, ref } from 'vue'
+import { createI18n } from 'vue-i18n'
 import { applyLocale, openVueLocales, watchAppLocale } from '../src/runtime/localeSync'
 
 const defaults = { today: 'Today', clear: 'Clear', firstDayOfWeek: 0 }
@@ -74,5 +75,62 @@ describe('app language drives FormKit and OpenVue', () => {
     expect(t.openvueConfig.locale.today).toBe('Oggi')
     expect(() => watchAppLocale(undefined, t)).not.toThrow()
     expect(() => applyLocale('de', {})).not.toThrow()
+  })
+
+  it('uses the language preset for regional codes', () => {
+    const t = targets()
+    applyLocale('de-DE', t, defaults)
+    expect(t.openvueConfig.locale.today).toBe('Heute')
+    applyLocale('fr-CA', t, defaults)
+    expect(t.openvueConfig.locale.today).toBe('Aujourd\'hui')
+    expect(t.openvueConfig.locale.monthNamesShort[0]).toBe('janv.')
+    expect(t.openvueConfig.locale.monthNamesShort[1]).toBe('févr.')
+  })
+
+  it('openvueLocales override the built-in presets', () => {
+    const t = {
+      ...targets(),
+      openvueLocales: {
+        de: { today: 'Jetzt' },
+      },
+    }
+    applyLocale('de', t, defaults)
+    expect(t.openvueConfig.locale.today).toBe('Jetzt')
+  })
+
+  it('follows a real vue-i18n global composer', async () => {
+    const t = targets()
+    const i18n = createI18n({
+      legacy: false,
+      locale: 'en',
+      messages: { en: {}, fr: {} },
+    })
+    const scope = effectScope()
+    scope.run(() => watchAppLocale(i18n.global, {
+      ...t,
+      registeredLocales: ['en', 'de', 'fr'],
+    }))
+    i18n.global.locale.value = 'fr-CA'
+    await nextTick()
+    expect(t.formkit.setLocale).toHaveBeenLastCalledWith('fr-CA')
+    expect(t.openvueConfig.locale.today).toBe('Aujourd\'hui')
+    scope.stop()
+    i18n.global.locale.value = 'de'
+    await nextTick()
+    expect(t.openvueConfig.locale.today).toBe('Aujourd\'hui')
+  })
+
+  it('warns once in dev about a locale FormKit does not have, not for regional codes of a known one', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const t = {
+      ...targets(),
+      registeredLocales: ['en', 'de'],
+    }
+    applyLocale('xy', t)
+    applyLocale('xy', t)
+    applyLocale('de-AT', t)
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toContain('"xy"')
+    warn.mockRestore()
   })
 })

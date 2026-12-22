@@ -105,7 +105,20 @@ export const openVueLocales: Record<string, OpenVueLocale> = {
     ],
     dayNamesMin: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
     monthNames: monthsFr,
-    monthNamesShort: monthsFr.map(m => m.slice(0, 4)),
+    monthNamesShort: [
+      'janv.',
+      'févr.',
+      'mars',
+      'avr.',
+      'mai',
+      'juin',
+      'juil.',
+      'août',
+      'sept.',
+      'oct.',
+      'nov.',
+      'déc.',
+    ],
     firstDayOfWeek: 1,
     dateFormat: 'dd/mm/yy',
     today: 'Aujourd\'hui',
@@ -133,6 +146,20 @@ export interface LocaleTargets {
   openvueConfig?: { locale?: OpenVueLocale }
   /** Extra OpenVue presets (or overrides) by locale code, on top of the built-in ones */
   openvueLocales?: Record<string, OpenVueLocale>
+  /** Names of the locales FormKit has registered: a dev warning tells when the app locale is not one of them */
+  registeredLocales?: string[]
+}
+
+const warned = new Set<string>()
+
+function warnUnregistered(locale: string, registered?: string[]) {
+  // eslint-disable-next-line node/prefer-global/process -- replaced at build time, there is no `process` in the browser
+  if (!registered || process.env.NODE_ENV === 'production' || warned.has(locale))
+    return
+  if (registered.includes(locale) || registered.includes(locale.split('-')[0]!))
+    return
+  warned.add(locale)
+  console.warn(`[formkit-openvue] The app locale "${locale}" is not a registered FormKit locale (registered: ${registered.join(', ')}): FormKit keeps its messages in the previous language. Add it to the \`locales\` module option (or to your formkit.config).`)
 }
 
 /**
@@ -140,6 +167,7 @@ export interface LocaleTargets {
  * The app's own language is the vue-i18n locale this is called for: see `watchAppLocale`.
  */
 export function applyLocale(locale: string, targets: LocaleTargets, base?: OpenVueLocale): void {
+  warnUnregistered(locale, targets.registeredLocales)
   targets.formkit?.setLocale?.(locale)
   const config = targets.openvueConfig
   if (config) {
@@ -150,7 +178,7 @@ export function applyLocale(locale: string, targets: LocaleTargets, base?: OpenV
     // a locale without a preset (and `en`) restores the OpenVue defaults
     config.locale = {
       ...base,
-      ...presets[locale],
+      ...(presets[locale] ?? presets[locale.split('-')[0]!]),
     }
   }
 }
