@@ -211,18 +211,39 @@ $grid-breakpoints: (
     outline-offset: 2px;
   }
 
+  // Default layout; replaced (not extended) when listClass / listItemClass / buttonGroupClass are set.
+  .formkit-repeater-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .formkit-repeater-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .formkit-repeater-buttons {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+
   .formkit-item[draggable="true"] {
     cursor: grab;
 
     &:active {
       cursor: grabbing;
     }
+  }
 
-    &.formkit-repeater-drop-target {
-      outline: 1px dashed var(--p-primary-color, #3b82f6);
-      outline-offset: 2px;
-      background: color-mix(in srgb, var(--p-primary-color, #3b82f6) 12%, transparent);
-    }
+  // Built-in drop-target highlight. The ring is a box-shadow: an override must reset it.
+  .formkit-item.formkit-repeater-drop-target {
+    box-shadow: 0 0 0 2px var(--p-primary-color, #3b82f6);
+    border-radius: var(--p-content-border-radius, 6px);
+    background: color-mix(in srgb, var(--p-primary-color, #3b82f6) 12%, transparent);
   }
 }
 

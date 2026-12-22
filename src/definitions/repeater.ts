@@ -11,18 +11,18 @@ function addButtonGroup(buttonGroupClass: string = '', buttonGroupItemClass: str
   // with the number of its row (`Delete item 2`), as the rows have the same buttons.
   const addActionButtonComponent = (onClick: string = '', icon: string = '', severity: string = '', render: string = 'true', disabled: string = 'false', label: string = ''): object => {
     const name = `${label} + " " + ($index + 1)`
-    return addElement('div', [
-      addComponent('Button', {
-        'onClick': onClick,
-        icon,
-        severity,
-        disabled,
-        'size': buttonSize,
-        'variant': buttonVariant,
-        'aria-label': name,
-        'title': name,
-      }),
-    ], { class: buttonGroupItemClass }, render)
+    // buttonGroupItemClass lands on the button itself (no wrapper element).
+    return addComponent('Button', {
+      'onClick': onClick,
+      icon,
+      severity,
+      disabled,
+      'size': buttonSize,
+      'variant': buttonVariant,
+      'class': buttonGroupItemClass,
+      'aria-label': name,
+      'title': name,
+    }, render)
   }
 
   return addElement('div', [
@@ -227,8 +227,13 @@ function addRepeaterHandler(node: FormKitNode): void {
         const ctx = context
         ctx.insertButtonSize = props.insertButtonSize || ''
         ctx.buttonSize = props.buttonSize || ''
-        // unset keeps the component's own look; `text` gives the quiet look of the keyboard-first variant
-        ctx.buttonVariant = props.buttonVariant || undefined
+        // action buttons are quiet (`text`) unless a variant is set; `solid` restores the filled look
+        ctx.buttonVariant = props.buttonVariant === 'solid'
+          ? undefined
+          : props.buttonVariant || 'text'
+        // default layout classes apply only while the matching prop is unset; a set prop replaces them
+        ctx.buttonGroupClass = props.buttonGroupClass ?? 'formkit-repeater-buttons'
+        ctx.buttonGroupItemClass = props.buttonGroupItemClass ?? ''
         ctx.renderButtons = !props.hideButtonGroup
         ctx.renderMoveButtons = !props.hideMoveButtons
         ctx.draggable = !!props.draggable
@@ -237,12 +242,8 @@ function addRepeaterHandler(node: FormKitNode): void {
         ctx.internalDragHandleClass = props.dragHandleClass
           ? `formkit-repeater-drag-handle ${props.dragHandleClass}`
           : 'formkit-repeater-drag-handle'
-        ctx.internalListClass = props.listClass
-          ? `formkit-items ${props.listClass}`
-          : 'formkit-items'
-        ctx.internalListItemClass = props.listItemClass
-          ? `formkit-item ${props.listItemClass}`
-          : 'formkit-item'
+        ctx.internalListClass = `formkit-items ${props.listClass ?? 'formkit-repeater-list'}`.trim()
+        ctx.internalListItemClass = `formkit-item ${props.listItemClass ?? 'formkit-repeater-row'}`.trim()
         for (const [key, fallback] of Object.entries(labelDefaults))
           ctx[key] = props[key] ?? fallback
         ctx.undoDelete = !!props.undoDelete
@@ -270,6 +271,8 @@ function addRepeaterHandler(node: FormKitNode): void {
         'dragHandleClass',
         'listClass',
         'listItemClass',
+        'buttonGroupClass',
+        'buttonGroupItemClass',
         'undoDelete',
         'undoTimeout',
         'minItems',

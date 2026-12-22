@@ -92,6 +92,35 @@ describe('formRepeaterDefinition', () => {
     expect(node.context.getListItemClass(1)).toBe('formkit-item custom-item')
   })
 
+  it('applies layout defaults while the class props are unset and replaces them when set', () => {
+    const node = createRepeaterNode({})
+    expect(node.context.internalListClass).toBe('formkit-items formkit-repeater-list')
+    expect(node.context.internalListItemClass).toBe('formkit-item formkit-repeater-row')
+    expect(node.context.buttonGroupClass).toBe('formkit-repeater-buttons')
+
+    const custom = createRepeaterNode({}, {
+      listClass: 'grid',
+      listItemClass: 'block',
+      buttonGroupClass: 'mine',
+      buttonGroupItemClass: 'btn',
+    })
+    expect(custom.context.internalListClass).toBe('formkit-items grid')
+    expect(custom.context.internalListItemClass).toBe('formkit-item block')
+    expect(custom.context.buttonGroupClass).toBe('mine')
+    expect(custom.context.buttonGroupItemClass).toBe('btn')
+
+    const empty = createRepeaterNode({}, { listClass: '', listItemClass: '', buttonGroupClass: '' })
+    expect(empty.context.internalListClass).toBe('formkit-items')
+    expect(empty.context.internalListItemClass).toBe('formkit-item')
+    expect(empty.context.buttonGroupClass).toBe('')
+  })
+
+  it('defaults action buttons to the quiet text variant, buttonVariant overrides', () => {
+    expect(createRepeaterNode({}).context.buttonVariant).toBe('text')
+    expect(createRepeaterNode({}, { buttonVariant: 'outlined' }).context.buttonVariant).toBe('outlined')
+    expect(createRepeaterNode({}, { buttonVariant: 'solid' }).context.buttonVariant).toBeUndefined()
+  })
+
   it('does not reorder when source and target indexes are the same', () => {
     const node = createRepeaterNode({ displayDragHandle: true })
     const parentNode: any = {
@@ -109,14 +138,14 @@ describe('formRepeaterDefinition', () => {
     })
 
     expect(parentNode.input).not.toHaveBeenCalled()
-    expect(node.context.getListItemClass(1)).toBe('formkit-item')
+    expect(node.context.getListItemClass(1)).toBe('formkit-item formkit-repeater-row')
   })
 
   it('re-renders the drop-target class when the context is reactive', () => {
     const node = createRepeaterNode(reactive({ displayDragHandle: true }))
     const itemClass = computed(() => node.context.getListItemClass(1))
 
-    expect(itemClass.value).toBe('formkit-item')
+    expect(itemClass.value).toBe('formkit-item formkit-repeater-row')
 
     node.context.dragNodeStart({}, 0)()
     node.context.dragNodeOver(1)({
@@ -129,7 +158,7 @@ describe('formRepeaterDefinition', () => {
       preventDefault: vi.fn(),
     })
     node.context.dragNodeLeave(1)()
-    expect(itemClass.value).toBe('formkit-item')
+    expect(itemClass.value).toBe('formkit-item formkit-repeater-row')
   })
 
   describe('items never share an object', () => {

@@ -73,13 +73,13 @@ const data = {
 | insertButtonClass         | string    | ''      | CSS class for insert button            |
 | insertButtonSize          | string    | ''      | Size of insert button (small, large)   |
 | alwaysDisplayInsertButton | boolean   | false   | Always show insert button              |
-| listClass                 | string    | ''      | CSS class for the list container       |
-| listItemClass             | string    | ''      | CSS class for each list item           |
+| listClass                 | string    | 'formkit-repeater-list' | CSS class for the list container (replaces the default) |
+| listItemClass             | string    | 'formkit-repeater-row' | CSS class for each list item (replaces the default) |
 | groupClass                | string    | ''      | CSS class for the input group          |
 | hideButtonGroup           | boolean   | false   | Hide all action buttons                |
 | hideMoveButtons           | boolean   | false   | Hide move up/down buttons              |
-| buttonGroupClass          | string    | ''      | CSS class for button group             |
-| buttonGroupItemClass      | string    | ''      | CSS class for each button              |
+| buttonGroupClass          | string    | 'formkit-repeater-buttons' | CSS class for button group (replaces the default) |
+| buttonGroupItemClass      | string    | ''      | CSS class applied to each button itself (no wrapper element) |
 | buttonSize                | string    | ''      | Size of action buttons                 |
 | displayCloneButton        | boolean   | false   | Show clone button                      |
 | displayAddButton          | boolean   | false   | Show add button                        |
@@ -97,7 +97,7 @@ const data = {
 | undoLabel                 | string    | 'Undo'  | Label of the undo button |
 | deletedLabel              | string    | 'Item deleted' | Message that is shown with the undo button |
 | undoTimeout               | number    | 8000    | Milliseconds the undo is offered, 0 keeps it until another row is deleted |
-| buttonVariant             | string    | unset   | Variant of the action buttons (for example `text`); unset keeps the default look |
+| buttonVariant             | string    | 'text'  | Variant of the action buttons (`text`, `outlined`, `link`, or `solid` for the filled look) |
 | dragHandleLabel           | string    | 'Drag to reorder' | Accessible name of the drag handle |
 | dragHandleHint            | string    | 'Use the up and down arrow keys to reorder' | Hidden hint the drag handle points at with `aria-describedby` |
 | movedAnnouncement         | string    | 'Moved to position {position} of {total}' | Announced after a keyboard move; `{position}` (1-based) and `{total}` are replaced |
@@ -144,6 +144,23 @@ const attacks = {
 ```
 
 The row is not put back when the list already has `maxItems` rows.
+
+## Breaking changes in 1.2.0
+
+- **Default layout classes.** Old: `listClass`, `listItemClass` and `buttonGroupClass` were unset, so only `formkit-items` / `formkit-item` were rendered. New: while a prop is unset the list gets `formkit-repeater-list` (flex column, `0.5rem` gap), each row `formkit-repeater-row` (flex row, `align-items: flex-start`, `0.5rem` gap) and the button group `formkit-repeater-buttons` (flex row, `0.25rem` gap, no shrink). A prop you set replaces the default, it is not added to it. To restore the old look, set the prop to an empty string (`list-class=""`) or to your own classes. CSS that targets `.formkit-items` / `.formkit-item` may now compete with the defaults.
+- **No wrapper around the action buttons.** Old: each button sat in a `div` that carried `buttonGroupItemClass`. New: the `div` is gone and `buttonGroupItemClass` is applied to the `Button` itself. CSS that targeted the wrapper must target the button (`.p-button`) instead.
+- **Quiet action buttons.** Old: the action buttons were filled (solid) unless `buttonVariant` was set. New: `buttonVariant` defaults to `text`. Set `button-variant="solid"` to restore the filled buttons; any other variant (`outlined`, `link`) still works.
+- **Drop-target highlight.** Old: a dashed outline plus tint, only on draggable rows. New: a built-in `2px` ring (a `box-shadow`) in the primary colour plus a tint on the row with `formkit-repeater-drop-target`. To change it, override `.formkit-item.formkit-repeater-drop-target` and reset `box-shadow: none` first, otherwise the built-in ring stays. To get the old look back:
+
+```css
+.formkit-item.formkit-repeater-drop-target {
+  box-shadow: none;
+  outline: 1px dashed var(--p-primary-color);
+  outline-offset: 2px;
+}
+```
+
+`buttonSize` and `insertButtonSize` are unchanged: unset keeps the Button's own size.
 
 ## Features
 
