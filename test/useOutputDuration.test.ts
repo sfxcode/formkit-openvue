@@ -66,3 +66,17 @@ it('handles non-numeric duration values', () => {
   expect(durationToMinutes('h')).toBe(0)
   expect(durationToMinutes('m')).toBe(0)
 })
+
+it('does not throw without a value', () => {
+  const { durationToMinutes, formattedDuration } = useOutputDuration()
+  expect(durationToMinutes(undefined)).toBe(0)
+  expect(durationToMinutes(null)).toBe(0)
+  expect(formattedDuration(undefined)).toBe('0')
+  expect(formattedDuration(null)).toBe('0')
+})
+
+it('accepts numbers as minutes and ignores unparsable input', () => {
+  const { durationToMinutes } = useOutputDuration()
+  expect(durationToMinutes(90)).toBe(90)
+  expect(durationToMinutes('abc:def')).toBe(0)
+})

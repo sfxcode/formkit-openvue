@@ -1,9 +1,13 @@
 export function useOutputDuration() {
-  function durationToMinutes(duration: string): number {
+  function durationToMinutes(duration?: string | number | null): number {
     let hours = 0
     let minutes = 0
 
-    const lowerDuration = duration.toLowerCase()
+    // empty values (no value set yet) count as no duration instead of throwing
+    if (duration === undefined || duration === null)
+      return 0
+
+    const lowerDuration = String(duration).toLowerCase().trim()
 
     if (lowerDuration.includes(':')) {
       const [h, m] = lowerDuration.split(':').map(part => +(part?.trim() || '0'))
@@ -28,10 +32,13 @@ export function useOutputDuration() {
       }
     }
 
-    return hours * 60 + minutes
+    const total = hours * 60 + minutes
+    return Number.isFinite(total)
+      ? total
+      : 0
   }
 
-  function formattedDuration(duration: string): string {
+  function formattedDuration(duration?: string | number | null): string {
     const minutes = durationToMinutes(duration)
     const hours = Math.trunc(minutes / 60)
     const remainingMinutes = minutes % 60
