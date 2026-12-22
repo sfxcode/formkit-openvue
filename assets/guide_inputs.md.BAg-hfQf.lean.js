@@ -1,0 +1,1 @@
+import{at as e,it as t,n,vt as r}from"./chunks/framework.-TteiDv8.js";var i=JSON.parse(`{"title":"Input Components","description":"","frontmatter":{},"headers":[],"relativePath":"guide/inputs.md","filePath":"guide/inputs.md"}`),a=n({name:`guide/inputs.md`},[[`render`,function(n,i,a,o,s,c){return r(),t(`div`,null,[...i[0]||=[e("",9)]])}]]);export{i as __pageData,a as default};

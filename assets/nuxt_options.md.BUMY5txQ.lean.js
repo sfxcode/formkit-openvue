@@ -1,0 +1,1 @@
+import{at as e,it as t,n,vt as r}from"./chunks/framework.-TteiDv8.js";var i=JSON.parse(`{"title":"Options","description":"","frontmatter":{},"headers":[],"relativePath":"nuxt/options.md","filePath":"nuxt/options.md"}`),a=n({name:`nuxt/options.md`},[[`render`,function(n,i,a,o,s,c){return r(),t(`div`,null,[...i[0]||=[e("",3)]])}]]);export{i as __pageData,a as default};

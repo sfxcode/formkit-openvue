@@ -1,0 +1,1 @@
+import{at as e,it as t,n,vt as r}from"./chunks/framework.-TteiDv8.js";var i=JSON.parse(`{"title":"FormKit OpenVue","description":"","frontmatter":{},"headers":[],"relativePath":"guide/index.md","filePath":"guide/index.md"}`),a=n({name:`guide/index.md`},[[`render`,function(n,i,a,o,s,c){return r(),t(`div`,null,[...i[0]||=[e("",11)]])}]]);export{i as __pageData,a as default};

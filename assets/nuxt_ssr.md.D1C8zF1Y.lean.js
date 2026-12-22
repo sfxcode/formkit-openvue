@@ -1,0 +1,1 @@
+import{at as e,it as t,n,vt as r}from"./chunks/framework.-TteiDv8.js";var i=JSON.parse(`{"title":"SSR and requirements","description":"","frontmatter":{},"headers":[],"relativePath":"nuxt/ssr.md","filePath":"nuxt/ssr.md"}`),a=n({name:`nuxt/ssr.md`},[[`render`,function(n,i,a,o,s,c){return r(),t(`div`,null,[...i[0]||=[e("",8)]])}]]);export{i as __pageData,a as default};

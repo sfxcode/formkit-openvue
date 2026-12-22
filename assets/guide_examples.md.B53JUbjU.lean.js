@@ -1,0 +1,1 @@
+import{at as e,it as t,n,vt as r}from"./chunks/framework.-TteiDv8.js";var i=JSON.parse(`{"title":"Usage Examples","description":"","frontmatter":{},"headers":[],"relativePath":"guide/examples.md","filePath":"guide/examples.md"}`),a=n({name:`guide/examples.md`},[[`render`,function(n,i,a,o,s,c){return r(),t(`div`,null,[...i[0]||=[e("",4)]])}]]);export{i as __pageData,a as default};

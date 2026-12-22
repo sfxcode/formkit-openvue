@@ -1,0 +1,1 @@
+import{at as e,it as t,n,vt as r}from"./chunks/framework.-TteiDv8.js";var i=JSON.parse(`{"title":"Plugins","description":"","frontmatter":{},"headers":[],"relativePath":"advanced/plugins.md","filePath":"advanced/plugins.md"}`),a=n({name:`advanced/plugins.md`},[[`render`,function(n,i,a,o,s,c){return r(),t(`div`,null,[...i[0]||=[e("",15)]])}]]);export{i as __pageData,a as default};

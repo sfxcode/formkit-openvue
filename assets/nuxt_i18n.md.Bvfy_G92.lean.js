@@ -1,0 +1,1 @@
+import{at as e,it as t,n,vt as r}from"./chunks/framework.-TteiDv8.js";var i=JSON.parse(`{"title":"I18n","description":"","frontmatter":{},"headers":[],"relativePath":"nuxt/i18n.md","filePath":"nuxt/i18n.md"}`),a=n({name:`nuxt/i18n.md`},[[`render`,function(n,i,a,o,s,c){return r(),t(`div`,null,[...i[0]||=[e("",10)]])}]]);export{i as __pageData,a as default};

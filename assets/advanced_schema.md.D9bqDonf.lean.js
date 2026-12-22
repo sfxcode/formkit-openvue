@@ -1,0 +1,1 @@
+import{at as e,it as t,n,vt as r}from"./chunks/framework.-TteiDv8.js";var i=JSON.parse(`{"title":"Schema","description":"","frontmatter":{},"headers":[],"relativePath":"advanced/schema.md","filePath":"advanced/schema.md"}`),a=n({name:`advanced/schema.md`},[[`render`,function(n,i,a,o,s,c){return r(),t(`div`,null,[...i[0]||=[e("",6)]])}]]);export{i as __pageData,a as default};
