@@ -91,7 +91,8 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
 
     // Checked once all modules are installed, so the order in `modules` does not matter.
     nuxt.hook('modules:done', () => {
-      if (!hasNuxtModule('@openvue/nuxt-module', nuxt))
+      // `nuxt-module-build prepare` loads this module on its own: nothing to warn about there
+      if (!nuxt.options._prepare && !hasNuxtModule('@openvue/nuxt-module', nuxt))
         logger.warn('`@openvue/nuxt-module` is not installed: add it to `modules` (the OpenVue components, theme and the PrimeVue-style config the inputs render with come from it).')
     })
 

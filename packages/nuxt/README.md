@@ -12,11 +12,19 @@ pnpm add @sfxcode/formkit-openvue-nuxt @openvue/nuxt-module @openvue/themes open
 
 ```ts
 // nuxt.config.ts
+import Aura from '@openvue/themes/aura'
+
 export default defineNuxtConfig({
   modules: ['@openvue/nuxt-module', '@sfxcode/formkit-openvue-nuxt'],
 
   primevue: {
-    importTheme: { from: '@openvue/themes/aura' },
+    options: { theme: { preset: Aura } },
+    // formkit-openvue registers the components its inputs render itself:
+    // keep them out of the auto import to avoid "already registered" warnings
+    autoImport: false,
+    components: {
+      exclude: ['AutoComplete', 'CascadeSelect', 'Checkbox', 'Chip', 'ColorPicker', 'DatePicker', 'InputMask', 'InputNumber', 'InputOtp', 'InputText', 'Knob', 'Listbox', 'MultiSelect', 'Password', 'RadioButton', 'Rating', 'Select', 'SelectButton', 'Slider', 'Textarea', 'ToggleButton', 'ToggleSwitch', 'TreeSelect', 'Button'],
+    },
   },
 })
 ```

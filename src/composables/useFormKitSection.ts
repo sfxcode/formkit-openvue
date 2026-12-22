@@ -17,7 +17,11 @@ export function useFormKitSection(context: any) {
     return Boolean(context?.suffix?.length > 0)
   })
 
+  // Derived from the FormKit node id, which is the same on the server and in the browser:
+  // a random id never hydrates. The random fallback is only for a context without an id.
   function generateId() {
+    if (context?.id)
+      return `${context.id}-input`
     return typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()
       : Math.random().toString(36).slice(2)

@@ -111,3 +111,9 @@ it('works with empty context when generating id', () => {
   const id = generateId()
   expect(id).toMatch(/^[0-9a-f-]{36}$/i)
 })
+
+it('derives a stable id from the FormKit node id so server and client agree', () => {
+  const { generateId } = useFormKitSection({ id: 'input_3' })
+  expect(generateId()).toBe('input_3-input')
+  expect(generateId()).toBe(generateId())
+})
