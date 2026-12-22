@@ -1,4 +1,73 @@
 
+## v1.2.0
+
+[compare changes](https://github.com/sfxcode/formkit-openvue/compare/v1.1.0...v1.2.0)
+
+### 🚀 Enhancements
+
+- **plugin:** Add FormKitOpenVue plugin so no formkit.config.ts is needed ([a22531c](https://github.com/sfxcode/formkit-openvue/commit/a22531c))
+- **repeater:** Add keyboard reordering, aria props and option reactivity ([9db768b](https://github.com/sfxcode/formkit-openvue/commit/9db768b))
+- **data-edit:** Add responsive columns prop to FormKitDataEdit and FormKitDataView ([52f9c6e](https://github.com/sfxcode/formkit-openvue/commit/52f9c6e))
+- **diagnostics:** Warn in dev about unregistered input types and unknown options ([950092d](https://github.com/sfxcode/formkit-openvue/commit/950092d))
+- **inputs:** Add formFileUpload input and formOutputEditor output ([e464aec](https://github.com/sfxcode/formkit-openvue/commit/e464aec))
+- **repeater:** ⚠️  Ship default layout classes, ghost buttons and a ring drop target ([6d829f5](https://github.com/sfxcode/formkit-openvue/commit/6d829f5))
+- **nuxt:** Add the @sfxcode/formkit-openvue-nuxt module in packages/nuxt ([60c43f8](https://github.com/sfxcode/formkit-openvue/commit/60c43f8))
+- **nuxt:** Add the FormKit DataEdit playground page ([2931943](https://github.com/sfxcode/formkit-openvue/commit/2931943))
+- **nuxt:** Follow the app locale in FormKit and OpenVue, appearance and language in the playground ([0edba99](https://github.com/sfxcode/formkit-openvue/commit/0edba99))
+- **nuxt:** OpenVue buttons in the playground toolbar, counter and form submit ([c35a7ea](https://github.com/sfxcode/formkit-openvue/commit/c35a7ea))
+- **nuxt:** ⚠️  Install @openvue/nuxt-module with the Aura theme as default ([59d4792](https://github.com/sfxcode/formkit-openvue/commit/59d4792))
+- **nuxt:** Redesigned playground first page ([7befbc0](https://github.com/sfxcode/formkit-openvue/commit/7befbc0))
+
+### 🩹 Fixes
+
+- **dependencies:** Update package versions for improved compatibility ([6bd4cfd](https://github.com/sfxcode/formkit-openvue/commit/6bd4cfd))
+- **audit:** Port bug fixes found in nuxt-ui-formkit 2.0.0 ([938d0d2](https://github.com/sfxcode/formkit-openvue/commit/938d0d2))
+- **duration:** Treat a missing value as no duration instead of throwing ([ee3eaca](https://github.com/sfxcode/formkit-openvue/commit/ee3eaca))
+- **plugin:** Forward the FormKit config option and guard the dev check ([d2aa144](https://github.com/sfxcode/formkit-openvue/commit/d2aa144))
+- **components:** Keep newest upload file, stable auto-animate options, no stale editor output ([12e0153](https://github.com/sfxcode/formkit-openvue/commit/12e0153))
+- **diagnostics:** Make dev checks tree-shakeable and tighten option handling ([06b5948](https://github.com/sfxcode/formkit-openvue/commit/06b5948))
+- **plugin:** Stop false config warnings and ignore empty locale entries ([63a16df](https://github.com/sfxcode/formkit-openvue/commit/63a16df))
+- **nuxt:** Address review findings in the nuxt module ([74cb277](https://github.com/sfxcode/formkit-openvue/commit/74cb277))
+- **nuxt:** Theme preset and component excludes in the playground, stable checkbox ids ([7ef61d1](https://github.com/sfxcode/formkit-openvue/commit/7ef61d1))
+- **nuxt:** Unknown locales, fallback i18n per locale, locale sync options ([91f7a19](https://github.com/sfxcode/formkit-openvue/commit/91f7a19))
+- **styles:** Readable help and error colours under the OpenVue theme ([83afc33](https://github.com/sfxcode/formkit-openvue/commit/83afc33))
+- **nuxt:** Leave component auto import to Nuxt and write generated files only on change ([674f885](https://github.com/sfxcode/formkit-openvue/commit/674f885))
+- **nuxt:** Trim plugin trims the initial value and typed input on blur, readable link buttons ([1d1d7bf](https://github.com/sfxcode/formkit-openvue/commit/1d1d7bf))
+- **nuxt:** Silence Vite's css.devSourcemap deprecation in the playground ([9f3eec2](https://github.com/sfxcode/formkit-openvue/commit/9f3eec2))
+- **nuxt:** Trim plugin trims the model on every input so previews show the clean value ([ed95012](https://github.com/sfxcode/formkit-openvue/commit/ed95012))
+- **nuxt:** Trimmed output on the playground index follows the typed value ([194e00e](https://github.com/sfxcode/formkit-openvue/commit/194e00e))
+
+### 📖 Documentation
+
+- **guide:** Format the bundler settings examples for lint ([037fac2](https://github.com/sfxcode/formkit-openvue/commit/037fac2))
+- **nuxt:** Add nuxt section to documentation ([cca9ddd](https://github.com/sfxcode/formkit-openvue/commit/cca9ddd))
+
+### 📦 Build
+
+- **package:** ⚠️  Ship ESM only and drop the never-working CJS build ([488ae9f](https://github.com/sfxcode/formkit-openvue/commit/488ae9f))
+- **package:** ⚠️  Make openvue a peer dependency ([4da3bdf](https://github.com/sfxcode/formkit-openvue/commit/4da3bdf))
+- **nuxt:** ⚠️  Rename the module package to @sfxcode/nuxt-openvue-formkit ([ca77dcc](https://github.com/sfxcode/formkit-openvue/commit/ca77dcc))
+- Release scripts for the library and the nuxt module ([3ca405a](https://github.com/sfxcode/formkit-openvue/commit/3ca405a))
+- Release the library and the nuxt module together with one version ([006787c](https://github.com/sfxcode/formkit-openvue/commit/006787c))
+- **nuxt:** Depend on the library with workspace:^ so the published module requires ^1.2.0 ([d0498a0](https://github.com/sfxcode/formkit-openvue/commit/d0498a0))
+
+### 🏡 Chore
+
+- **workspace:** Set pnpm trustPolicy to no-downgrade ([9331849](https://github.com/sfxcode/formkit-openvue/commit/9331849))
+- **diagnostics:** Drop the unused columns warning helper ([3c5b7a7](https://github.com/sfxcode/formkit-openvue/commit/3c5b7a7))
+
+#### ⚠️ Breaking Changes
+
+- **repeater:** ⚠️  Ship default layout classes, ghost buttons and a ring drop target ([6d829f5](https://github.com/sfxcode/formkit-openvue/commit/6d829f5))
+- **nuxt:** ⚠️  Install @openvue/nuxt-module with the Aura theme as default ([59d4792](https://github.com/sfxcode/formkit-openvue/commit/59d4792))
+- **package:** ⚠️  Ship ESM only and drop the never-working CJS build ([488ae9f](https://github.com/sfxcode/formkit-openvue/commit/488ae9f))
+- **package:** ⚠️  Make openvue a peer dependency ([4da3bdf](https://github.com/sfxcode/formkit-openvue/commit/4da3bdf))
+- **nuxt:** ⚠️  Rename the module package to @sfxcode/nuxt-openvue-formkit ([ca77dcc](https://github.com/sfxcode/formkit-openvue/commit/ca77dcc))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.1.0
 
 [compare changes](https://github.com/sfxcode/formkit-openvue/compare/v1.0.2...v1.1.0)
