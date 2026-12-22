@@ -1,0 +1,7 @@
+{
+  "templates": {
+    "commitMessage": "chore(release): nuxt v{{newVersion}}",
+    "tagMessage": "nuxt-v{{newVersion}}",
+    "tagBody": "nuxt-v{{newVersion}}"
+  }
+}
