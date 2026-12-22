@@ -6,20 +6,28 @@ import { formRepeaterDefinition } from '../../src/definitions/repeater'
 
 function createRepeaterNode(context: Record<string, any> = {}, props: Record<string, any> = {}) {
   let createdHook: (() => void) | undefined
+  const listeners: Record<string, () => void> = {}
 
   const node: any = {
     name: 'items',
-    props,
+    // options are read from the props, like FormKit does; the mock mirrors them into the context
+    props: {
+      ...context,
+      ...props,
+    },
     context,
     on: (event: string, callback: () => void) => {
       if (event === 'created')
         createdHook = callback
+      else
+        listeners[event] = callback
     },
   }
 
   const repeaterFeature = (formRepeaterDefinition as any).features?.[0]
   repeaterFeature(node)
   createdHook?.()
+  node.emit = (event: string) => listeners[event]?.()
 
   return node
 }
@@ -692,7 +700,7 @@ describe('formRepeaterDefinition', () => {
       const schema = (formRepeaterDefinition as any).schema()
       const [bar] = findNodes(schema, entry => entry.attrs?.class === 'formkit-repeater-undo')
       const [button] = findNodes(bar, entry => entry.$cmp === 'Button')
-      const [region] = findNodes(schema, entry => entry.attrs?.role === 'status')
+      const [region] = findNodes(schema, entry => entry.attrs?.role === 'status' && entry.attrs?.['aria-live'] === 'polite' && entry.children?.includes?.(bar))
 
       expect(bar.if).toBe('$removedItem')
       expect(bar.children[0].children).toEqual(['$deletedLabel'])
@@ -702,5 +710,84 @@ describe('formRepeaterDefinition', () => {
       expect(region.attrs['aria-live']).toBe('polite')
       expect(region.children).toContain(bar)
     })
+  })
+})
+
+describe('keyboard reordering, aria props and option reactivity', () => {
+  function keyNode(extra: Record<string, any> = {}) {
+    const items = [
+      { n: 'a' },
+      { n: 'b' },
+      { n: 'c' },
+    ]
+    const parent: any = {
+      _value: items,
+      value: items,
+      input: vi.fn((v: any[]) => {
+        parent._value = v
+        parent.value = v
+      }),
+    }
+    const node = createRepeaterNode({ displayDragHandle: true, ...extra })
+    return { node, parent }
+  }
+  const key = (k: string, mods: Record<string, boolean> = {}) => ({
+    key: k,
+    preventDefault: vi.fn(),
+    ...mods,
+  }) as any
+
+  it('moves the item with ArrowDown/ArrowUp and announces it', () => {
+    const { node, parent } = keyNode()
+    node.context.handleDragHandleKeydown(parent, 0)(key('ArrowDown'))
+    expect(parent.value.map((i: any) => i.n)).toEqual(['b', 'a', 'c'])
+    expect(node.context.announcement).toBe('Moved to position 2 of 3')
+    node.context.handleDragHandleKeydown(parent, 1)(key('ArrowUp'))
+    expect(parent.value.map((i: any) => i.n)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('does not move past the ends or with modifier keys', () => {
+    const { node, parent } = keyNode()
+    node.context.handleDragHandleKeydown(parent, 0)(key('ArrowUp'))
+    node.context.handleDragHandleKeydown(parent, 2)(key('ArrowDown'))
+    node.context.handleDragHandleKeydown(parent, 0)(key('ArrowDown', { altKey: true }))
+    expect(parent.input).not.toHaveBeenCalled()
+  })
+
+  it('blocks keyboard reorder when disabled and removes the tab stop', () => {
+    const { node, parent } = keyNode({ disabled: true })
+    node.context.handleDragHandleKeydown(parent, 0)(key('ArrowDown'))
+    expect(parent.input).not.toHaveBeenCalled()
+    expect(node.context.getHandleTabindex()).toBe(-1)
+  })
+
+  it('has aria-label props with defaults', () => {
+    const { node } = keyNode()
+    expect(node.context.dragHandleLabel).toBe('Drag to reorder')
+    expect(node.context.dragHandleHint).toContain('arrow keys')
+    const custom = createRepeaterNode({ dragHandleLabel: 'Ziehen', movedAnnouncement: 'Platz {position}' })
+    expect(custom.context.dragHandleLabel).toBe('Ziehen')
+    expect(custom.context.movedAnnouncement).toBe('Platz {position}')
+  })
+
+  it('wires the schema for keyboard, disabled and aria props', () => {
+    const json = JSON.stringify((formRepeaterDefinition as any).schema())
+    expect(json).toContain('$handleDragHandleKeydown')
+    expect(json).toContain('$disabled ||')
+    expect(json).toContain('$dragHandleLabel')
+    expect(json).toContain('$dragHintId')
+  })
+
+  it('re-derives options when a prop changes', () => {
+    const node = createRepeaterNode({ maxItems: 3 })
+    expect(node.context.maxItems).toBe(3)
+    node.props.maxItems = 5
+    node.props.moveUpLabel = 'Hoch'
+    node.emit('prop:maxItems')
+    expect(node.context.maxItems).toBe(5)
+    expect(node.context.moveUpLabel).toBe('Hoch')
+    node.props.maxItems = undefined
+    node.emit('prop:maxItems')
+    expect(node.context.maxItems).toBe(Number.POSITIVE_INFINITY)
   })
 })

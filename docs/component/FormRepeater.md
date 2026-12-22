@@ -97,6 +97,20 @@ const data = {
 | undoLabel                 | string    | 'Undo'  | Label of the undo button |
 | deletedLabel              | string    | 'Item deleted' | Message that is shown with the undo button |
 | undoTimeout               | number    | 8000    | Milliseconds the undo is offered, 0 keeps it until another row is deleted |
+| buttonVariant             | string    | unset   | Variant of the action buttons (for example `text`); unset keeps the default look |
+| dragHandleLabel           | string    | 'Drag to reorder' | Accessible name of the drag handle |
+| dragHandleHint            | string    | 'Use the up and down arrow keys to reorder' | Hidden hint the drag handle points at with `aria-describedby` |
+| movedAnnouncement         | string    | 'Moved to position {position} of {total}' | Announced after a keyboard move; `{position}` (1-based) and `{total}` are replaced |
+
+All options are reactive: changing a prop such as `maxItems`, `minItems`, a label or a class after mount takes effect, and a prop set back to `undefined` falls back to its default.
+
+## Keyboard reordering
+
+With `displayDragHandle`, the drag handle is focusable (`role="button"`, `tabindex="0"`). Press `ArrowUp` / `ArrowDown` while it has focus to move the row. The first row cannot move up and the last cannot move down. Focus stays on the moved row's handle, so the keys can be pressed repeatedly, even when `hideMoveButtons` is set. Each move is announced through a polite live region (`movedAnnouncement`). Combinations with `Alt`, `Ctrl`, `Meta` or `Shift` are left to the browser.
+
+## Disabled state
+
+When the repeater is `disabled`, the move, delete, clone, add and insert buttons are disabled, rows are not draggable and the drag handle is no longer a tab stop.
 
 ## Accessible button names
 

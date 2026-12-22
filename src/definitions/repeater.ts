@@ -1,11 +1,12 @@
 import type { FormKitNode, FormKitTypeDefinition } from '@formkit/core'
 import { createInput } from '@formkit/vue'
+import { nextTick } from 'vue'
 import { useFormKitSchema } from '../composables'
 import { clonePlain } from '../utils/clonePlain'
 
 const { addList, addElement, addListGroup, addComponent } = useFormKitSchema()
 
-function addButtonGroup(buttonGroupClass: string = '', buttonGroupItemClass: string = '', buttonSize: string, render: string = 'true') {
+function addButtonGroup(buttonGroupClass: string = '', buttonGroupItemClass: string = '', buttonSize: string, buttonVariant: string, render: string = 'true') {
   // The buttons only show an icon, so each gets the name that screen readers and the tooltip show: its label
   // with the number of its row (`Delete item 2`), as the rows have the same buttons.
   const addActionButtonComponent = (onClick: string = '', icon: string = '', severity: string = '', render: string = 'true', disabled: string = 'false', label: string = ''): object => {
@@ -17,6 +18,7 @@ function addButtonGroup(buttonGroupClass: string = '', buttonGroupItemClass: str
         severity,
         disabled,
         'size': buttonSize,
+        'variant': buttonVariant,
         'aria-label': name,
         'title': name,
       }),
@@ -24,11 +26,11 @@ function addButtonGroup(buttonGroupClass: string = '', buttonGroupItemClass: str
   }
 
   return addElement('div', [
-    addActionButtonComponent('$moveNodeUp($node.parent, $index)', 'oi oi-arrow-up', 'secondary', '$renderMoveButtons', '$index === 0', '$moveUpLabel'),
-    addActionButtonComponent('$removeNode($node.parent, $index)', 'oi oi-trash', 'danger', '$displayDeleteButton', '$node.parent.value.length === $minItems', '$deleteLabel'),
-    addActionButtonComponent('$cloneNode($node.parent, $index)', 'oi oi-clone', '', '$displayCloneButton', '$node.parent.value.length > $maxItems -1', '$cloneLabel'),
-    addActionButtonComponent('$addNode($node.parent, $index)', 'oi oi-plus', '', '$displayAddButton', '$node.parent.value.length > $maxItems -1', '$addLabel'),
-    addActionButtonComponent('$moveNodeDown($node.parent, $index)', 'oi oi-arrow-down', 'secondary', '$renderMoveButtons', '$index === $node.parent.value.length -1', '$moveDownLabel'),
+    addActionButtonComponent('$moveNodeUp($node.parent, $index)', 'oi oi-arrow-up', 'secondary', '$renderMoveButtons', '$disabled || $index === 0', '$moveUpLabel'),
+    addActionButtonComponent('$removeNode($node.parent, $index)', 'oi oi-trash', 'danger', '$displayDeleteButton', '$disabled || $node.parent.value.length === $minItems', '$deleteLabel'),
+    addActionButtonComponent('$cloneNode($node.parent, $index)', 'oi oi-clone', '', '$displayCloneButton', '$disabled || $node.parent.value.length > $maxItems -1', '$cloneLabel'),
+    addActionButtonComponent('$addNode($node.parent, $index)', 'oi oi-plus', '', '$displayAddButton', '$disabled || $node.parent.value.length > $maxItems -1', '$addLabel'),
+    addActionButtonComponent('$moveNodeDown($node.parent, $index)', 'oi oi-arrow-down', 'secondary', '$renderMoveButtons', '$disabled || $index === $node.parent.value.length -1', '$moveDownLabel'),
   ], { class: buttonGroupClass }, render)
 }
 
@@ -39,7 +41,7 @@ function addInsertButton(label: string = 'Add Item', icon: string = 'i-lucide-pl
       label,
       icon,
       size: buttonSize,
-      disabled: '$node.value.length > $maxItems -1',
+      disabled: '$disabled || $node.value.length > $maxItems -1',
     }),
   ], { class: styleClass }, render)
 }
@@ -65,24 +67,39 @@ function addDragHandle(handleClass: string = '', iconClass: string = '', render:
     addElement('i', [], { class: iconClass }),
   ], {
     'class': handleClass,
-    'aria-label': 'Drag to reorder',
+    'aria-label': '$dragHandleLabel',
+    'aria-describedby': '$dragHintId',
+    'aria-keyshortcuts': 'ArrowUp ArrowDown',
+    'role': 'button',
+    'tabindex': '$getHandleTabindex()',
+    'onKeydown': '$handleDragHandleKeydown($node.parent, $index)',
   }, render)
 }
 
 export const formRepeaterDefinition: FormKitTypeDefinition = createInput(
   addElement('div', [
+    // Rendered once per repeater: a polite live region for keyboard moves and the hint the drag handles describe.
+    addElement('span', '$announcement', {
+      'class': 'formkit-repeater-sr-only',
+      'role': 'status',
+      'aria-live': 'polite',
+      'aria-atomic': 'true',
+      'id': '$liveRegionId',
+    }),
+    addElement('span', '$dragHandleHint', { class: 'formkit-repeater-sr-only', id: '$dragHintId' }),
     addList('$listName', [
       addInsertButton('$insertButtonLabel', 'oi oi-plus', '$insertButtonClass', '$insertButtonSize', '$node.children.length == 0 || $alwaysDisplayInsertButton'),
       addListGroup([
         addElement('div', [
           addDragHandle('$internalDragHandleClass', '$dragHandleIconClass', '$renderDragHandle'),
           { children: '$slots.default' },
-          addButtonGroup('$buttonGroupClass', '$buttonGroupItemClass', '$buttonSize', '$renderButtons'),
+          addButtonGroup('$buttonGroupClass', '$buttonGroupItemClass', '$buttonSize', '$buttonVariant', '$renderButtons'),
         ], {
           id: '$getListItemId($index)',
           class: '$getListItemClass($index)',
-          draggable: '$draggable',
+          draggable: '$draggable && $disabled !== true',
           onDragstart: '$dragNodeStart($node.parent, $index)',
+          onDragenter: '$dragNodeOver($index)',
           onDragover: '$dragNodeOver($index)',
           onDragleave: '$dragNodeLeave($index)',
           onDrop: '$dropNode($node.parent, $index)',
@@ -124,6 +141,10 @@ export const formRepeaterDefinition: FormKitTypeDefinition = createInput(
       'draggable',
       'dragHandleClass',
       'dragHandleIconClass',
+      'buttonVariant',
+      'dragHandleLabel',
+      'dragHandleHint',
+      'movedAnnouncement',
     ],
     features: [addRepeaterHandler],
   },
@@ -150,8 +171,9 @@ function addRepeaterHandler(node: FormKitNode): void {
     parent.on('child', ({ payload }) => markInnerList(payload as FormKitNode))
   })
   const swapElements = (array: any[], index1: number, index2: number) => {
-    array.splice(index2, 0, array.splice(index1, 1)[0])
-    return array
+    const copy = [...array]
+    copy.splice(index2, 0, copy.splice(index1, 1)[0])
+    return copy
   }
 
   node.on('created', () => {
@@ -180,46 +202,86 @@ function addRepeaterHandler(node: FormKitNode): void {
       node.on('destroying', () => clearTimeout(undoTimer))
 
       node.context.listName = node.name
-      node.context.renderButtons = !node.context.hideButtonGroup
-      node.context.insertButtonSize = node.context.insertButtonSize ? node.context.insertButtonSize : ''
-      node.context.buttonSize = node.context.buttonSize ? node.context.buttonSize : ''
-      node.context.renderMoveButtons = !node.context.hideMoveButtons
-      node.context.draggable = !!node.context.draggable
-      node.context.renderDragHandle = !!node.context.displayDragHandle
-      node.context.dragHandleIconClass = node.context.dragHandleIconClass || 'oi oi-bars'
-      node.context.internalDragHandleClass = node.context.dragHandleClass
-        ? `formkit-repeater-drag-handle ${node.context.dragHandleClass}`
-        : 'formkit-repeater-drag-handle'
-      node.context.internalListClass = node.context.listClass
-        ? `formkit-items ${node.context.listClass}`
-        : 'formkit-items'
-      node.context.internalListItemClass = node.context.listItemClass
-        ? `formkit-item ${node.context.listItemClass}`
-        : 'formkit-item'
-      node.context.moveUpLabel = node.context.moveUpLabel || 'Move item up'
-      node.context.moveDownLabel = node.context.moveDownLabel || 'Move item down'
-      node.context.deleteLabel = node.context.deleteLabel || 'Delete item'
-      node.context.cloneLabel = node.context.cloneLabel || 'Clone item'
-      node.context.addLabel = node.context.addLabel || 'Add item below'
-      node.context.undoDelete = !!node.context.undoDelete
-      node.context.undoLabel = node.context.undoLabel || 'Undo'
-      node.context.deletedLabel = node.context.deletedLabel || 'Item deleted'
-      node.context.undoTimeout = node.context.undoTimeout !== undefined
-        ? Number(node.context.undoTimeout)
-        : 8000
-      node.context.removedItem = undefined
-      node.context.minItems = node.context.minItems !== undefined
-        ? node.context.minItems
-        : 0
-      node.context.maxItems = node.context.maxItems !== undefined
-        ? node.context.maxItems
-        : Number.POSITIVE_INFINITY
-      // `+` keeps the rule running on an empty list: FormKit skips every other rule on an empty
-      // value, so a repeater below its `minItems` would otherwise pass as valid.
-      node.context.repeaterValidation = [
-        ['+length', node.context.minItems, node.context.maxItems],
-      ]
       node.context.internalListId = `formkit-items-${instanceId}`
+      node.context.dragHintId = `formkit-hint-${instanceId}`
+      node.context.liveRegionId = `formkit-live-${instanceId}`
+      node.context.announcement = ''
+
+      // Everything with a default is derived from `node.props` and recomputed on every matching
+      // `prop:*` event, so a changed option (e.g. a reactive `:max-items`) reaches the rows and a prop
+      // set back to `undefined` falls back to its default.
+      const labelDefaults: Record<string, string> = {
+        moveUpLabel: 'Move item up',
+        moveDownLabel: 'Move item down',
+        deleteLabel: 'Delete item',
+        cloneLabel: 'Clone item',
+        addLabel: 'Add item below',
+        undoLabel: 'Undo',
+        deletedLabel: 'Item deleted',
+        dragHandleLabel: 'Drag to reorder',
+        dragHandleHint: 'Use the up and down arrow keys to reorder',
+        movedAnnouncement: 'Moved to position {position} of {total}',
+      }
+      const syncDerivedOptions = (): void => {
+        const props = node.props as Record<string, any>
+        const ctx = context
+        ctx.insertButtonSize = props.insertButtonSize || ''
+        ctx.buttonSize = props.buttonSize || ''
+        // unset keeps the component's own look; `text` gives the quiet look of the keyboard-first variant
+        ctx.buttonVariant = props.buttonVariant || undefined
+        ctx.renderButtons = !props.hideButtonGroup
+        ctx.renderMoveButtons = !props.hideMoveButtons
+        ctx.draggable = !!props.draggable
+        ctx.renderDragHandle = !!props.displayDragHandle
+        ctx.dragHandleIconClass = props.dragHandleIconClass || 'oi oi-bars'
+        ctx.internalDragHandleClass = props.dragHandleClass
+          ? `formkit-repeater-drag-handle ${props.dragHandleClass}`
+          : 'formkit-repeater-drag-handle'
+        ctx.internalListClass = props.listClass
+          ? `formkit-items ${props.listClass}`
+          : 'formkit-items'
+        ctx.internalListItemClass = props.listItemClass
+          ? `formkit-item ${props.listItemClass}`
+          : 'formkit-item'
+        for (const [key, fallback] of Object.entries(labelDefaults))
+          ctx[key] = props[key] ?? fallback
+        ctx.undoDelete = !!props.undoDelete
+        ctx.undoTimeout = props.undoTimeout !== undefined
+          ? Number(props.undoTimeout)
+          : 8000
+        ctx.minItems = props.minItems ?? 0
+        ctx.maxItems = props.maxItems ?? Number.POSITIVE_INFINITY
+        // `+` keeps the rule running on an empty list: FormKit skips every other rule on an empty
+        // value, so a repeater below its `minItems` would otherwise pass as valid.
+        ctx.repeaterValidation = [
+          ['+length', ctx.minItems, ctx.maxItems],
+        ]
+      }
+      syncDerivedOptions()
+      for (const prop of [
+        'insertButtonSize',
+        'buttonSize',
+        'buttonVariant',
+        'hideButtonGroup',
+        'hideMoveButtons',
+        'draggable',
+        'displayDragHandle',
+        'dragHandleIconClass',
+        'dragHandleClass',
+        'listClass',
+        'listItemClass',
+        'undoDelete',
+        'undoTimeout',
+        'minItems',
+        'maxItems',
+        ...Object.keys(labelDefaults),
+      ])
+        node.on(`prop:${prop}`, syncDerivedOptions)
+      node.context.removedItem = undefined
+      // the drag handle is a tab stop only while the repeater is usable
+      node.context.getHandleTabindex = (): number => node.context?.disabled
+        ? -1
+        : 0
 
       node.context.getListItemClass = (index: number): string => {
         if (context.dragOverIndex === index && dragStartIndex !== index)
@@ -266,14 +328,14 @@ function addRepeaterHandler(node: FormKitNode): void {
       }
       node.context.addNode = (parentNode: any, index: number) => (): void => {
         if (parentNode && Array.isArray(parentNode._value)) {
-          const array: any[] = parentNode.value
+          const array: any[] = [...parentNode.value]
           array.splice(index + 1, 0, makeNewItem())
           parentNode.input(array, false)
         }
       }
       node.context.cloneNode = (parentNode: any, index: number) => (): void => {
         if (parentNode && Array.isArray(parentNode._value)) {
-          const array: any[] = parentNode.value
+          const array: any[] = [...parentNode.value]
           array.splice(index + 1, 0, clonePlain(array[index]))
           parentNode.input(array, false)
         }
@@ -290,7 +352,49 @@ function addRepeaterHandler(node: FormKitNode): void {
             parentNode.input(swapElements(parentNode.value, index, index + 1), false)
         }
       }
+      // Keyboard reordering for the drag handle. Reuses the move-button handlers, then refocuses the handle
+      // by row index: rows are patched in place, so the handle that had focus now belongs to the row
+      // that took the moved item's place.
+      node.context.handleDragHandleKeydown = (parentNode: any, index: number) => (event?: KeyboardEvent): void => {
+        // Space on a role="button" would scroll the page; it has no action here.
+        if (event?.key === ' ' || event?.key === 'Spacebar') {
+          event.preventDefault()
+          return
+        }
+        if (event?.key !== 'ArrowUp' && event?.key !== 'ArrowDown')
+          return
+        // leave browser/assistive-tech shortcuts alone, and do nothing when disabled
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || node.context?.disabled)
+          return
+        event.preventDefault()
+        const length = Array.isArray(parentNode?.value)
+          ? parentNode.value.length
+          : 0
+        const target = event.key === 'ArrowUp'
+          ? index - 1
+          : index + 1
+        if (target < 0 || target >= length)
+          return
+        const name = event.key === 'ArrowUp'
+          ? 'moveNodeUp'
+          : 'moveNodeDown'
+        ;(context[name] as (p: any, i: number) => () => void)(parentNode, index)()
+        context.announcement = String(context.movedAnnouncement)
+          .replace('{position}', String(target + 1))
+          .replace('{total}', String(length))
+        nextTick(() => {
+          // no document while rendering on the server
+          if (typeof document === 'undefined')
+            return
+          const row = document.getElementById(`formkit-item-${target}-${instanceId}`)
+          row?.querySelector<HTMLElement>('.formkit-repeater-drag-handle')?.focus()
+        })
+      }
       node.context.dragNodeStart = (_parentNode: any, index: number) => (event?: DragEvent): void => {
+        // ignore drags that began on a descendant (inner repeater row, selected text)
+        if (event && event.target !== event.currentTarget)
+          return
+        event?.stopPropagation?.()
         dragStartIndex = index
         if (event?.dataTransfer) {
           event.dataTransfer.effectAllowed = 'move'
@@ -298,17 +402,28 @@ function addRepeaterHandler(node: FormKitNode): void {
         }
       }
       node.context.dragNodeOver = (targetIndex: number) => (event?: DragEvent): void => {
+        // a drag started by another (e.g. nested) repeater is none of our business
+        if (dragStartIndex === null)
+          return
         event?.preventDefault()
+        event?.stopPropagation?.()
         context.dragOverIndex = targetIndex
         if (event?.dataTransfer)
           event.dataTransfer.dropEffect = 'move'
       }
-      node.context.dragNodeLeave = (targetIndex: number) => (): void => {
+      node.context.dragNodeLeave = (targetIndex: number) => (event?: DragEvent): void => {
+        // moving onto a child element fires dragleave on the row; the pointer is still inside
+        const current = event?.currentTarget as Node | null | undefined
+        if (current && event?.relatedTarget instanceof Node && current.contains(event.relatedTarget))
+          return
         if (context.dragOverIndex === targetIndex)
           context.dragOverIndex = null
       }
       node.context.dropNode = (parentNode: any, targetIndex: number) => (event?: DragEvent): void => {
+        if (dragStartIndex === null)
+          return
         event?.preventDefault()
+        event?.stopPropagation?.()
         if (!parentNode || !Array.isArray(parentNode._value)) {
           context.dragOverIndex = null
           return
