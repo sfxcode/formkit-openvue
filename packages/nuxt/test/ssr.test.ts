@@ -28,14 +28,22 @@ describe('ssr without a formkit.config.ts', async () => {
     expect(html).not.toContain('value="  Ada  "')
   })
 
-  it('uses the configured locale (fr)', async () => {
-    expect(await $fetch<string>('/')).toContain('Valider')
+  // the playground's `locale` option is `en`; the other languages are covered by the locale and i18n unit tests
+  it('uses the configured locale (en): app texts and OpenVue buttons', async () => {
+    const html = await $fetch<string>('/')
+    expect(html).toContain('Submit')
+    expect(html).not.toContain('Valider')
+    // the toolbar and the form submit are OpenVue buttons
+    expect(html).toContain('p-togglebutton')
+    expect(html).toMatch(/p-button-label[^>]*>Submit</)
+    // the counter input is an OpenVue Button too
+    expect(html).toMatch(/p-button p-component[^>]*aria-label="Count: 0"/)
   })
 
-  it('formats outputs in the configured locale (fr: EUR, decimal comma)', async () => {
+  it('formats outputs in the configured locale (en: USD)', async () => {
     const html = await $fetch<string>('/')
-    expect(html).toMatch(/1\s234,50\s€/)
-    expect(html).not.toContain('$1,234.50')
+    expect(html).toContain('$1,234.50')
+    expect(html).not.toMatch(/1\s234,50\s€/)
   })
 
   it('generates the same input ids on every request', async () => {

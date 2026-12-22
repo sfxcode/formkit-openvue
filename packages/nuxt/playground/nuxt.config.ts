@@ -51,8 +51,8 @@ export default defineNuxtConfig({
 
   // No formkit.config.ts: everything the playground needs is a module option.
   formkitOpenVue: {
-    locales: ['fr'],
-    locale: 'fr',
+    locales: ['de', 'en', 'fr'],
+    locale: 'en',
     inputs: { counter: '~/formkit/counter' },
     plugins: ['~/formkit/trimPlugin'],
   },

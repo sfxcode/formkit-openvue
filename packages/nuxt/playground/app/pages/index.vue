@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 // the public composables (useFormKitSchema, useFormInputs, ...) are auto-imported
 const data = ref({
   name: '  Ada  ', // the trim plugin cleans it
@@ -47,8 +50,9 @@ const schema = [
 <template>
   <main>
     <h1>nuxt-openvue-formkit</h1>
-    <FormKit v-model="data" type="form">
+    <FormKit v-model="data" type="form" :actions="false">
       <FormKitSchema :schema="schema" :data="data" />
+      <Button type="submit" :label="t('app.submit')" />
     </FormKit>
     <FormKit type="formOutputText" label="Name (output)" :value="data.name" />
     <FormKit type="formOutputNumber" label="Price (output)" format="currency" :value="1234.5" />
