@@ -4,30 +4,30 @@ Nuxt module for [`@sfxcode/formkit-openvue`](https://github.com/sfxcode/formkit-
 
 ## Install
 
+> **Breaking change:** `@openvue/nuxt-module` and `@openvue/themes` are now dependencies of this module (no longer peer or separate installs), Nuxt 4.1 or later is required, and `@openvue/nuxt-module` should be removed from `modules`. The default theme is Aura: remove your own `primevue` theme block or set `theme: false`.
+
 ```bash
-pnpm add @sfxcode/nuxt-openvue-formkit @openvue/nuxt-module @openvue/themes openvue
+pnpm add @sfxcode/nuxt-openvue-formkit openvue
 ```
 
-`@openvue/nuxt-module` (OpenVue's own Nuxt module, theme and component setup) is a prerequisite and is not installed for you. Its config key is `primevue`.
+`@openvue/nuxt-module` (OpenVue's own Nuxt module, config key `primevue`) and `@openvue/themes` are dependencies of this module and are installed and registered for you (Nuxt `moduleDependencies`): do not add `@openvue/nuxt-module` to `modules`, a single module is enough. Requires Nuxt 4.1 or later.
 
 ```ts
 // nuxt.config.ts
-import Aura from '@openvue/themes/aura'
-
 export default defineNuxtConfig({
-  modules: ['@openvue/nuxt-module', '@sfxcode/nuxt-openvue-formkit'],
-
-  primevue: {
-    options: { theme: { preset: Aura } },
-    // formkit-openvue registers the components its inputs render itself:
-    // keep them out of the auto import to avoid "already registered" warnings
-    autoImport: false,
-    components: {
-      exclude: ['AutoComplete', 'CascadeSelect', 'Checkbox', 'Chip', 'ColorPicker', 'DatePicker', 'InputMask', 'InputNumber', 'InputOtp', 'InputText', 'Knob', 'Listbox', 'MultiSelect', 'Password', 'RadioButton', 'Rating', 'Select', 'SelectButton', 'Slider', 'Textarea', 'ToggleButton', 'ToggleSwitch', 'TreeSelect', 'Button'],
-    },
-  },
+  modules: ['@sfxcode/nuxt-openvue-formkit'],
 })
 ```
+
+The Aura theme (dark mode selector `.p-dark`) is applied by default. Pick another preset or selector with the `theme` option, or set `theme: false` to configure the theme yourself:
+
+```ts
+formkitOpenVue: {
+  theme: { preset: 'lara', darkModeSelector: '.my-dark' }, // aura | lara | nora | material | nide; darkModeSelector: false for none
+}
+```
+
+The module only passes defaults to `@openvue/nuxt-module`: whatever you set under `primevue` wins. If the app sets its own theme (`primevue.importTheme`, `primevue.options.theme` or `primevue.options.unstyled`), the default theme is not applied. `primevue: false` disables OpenVue's own config (as for `@openvue/nuxt-module` itself). The components the inputs render are registered by formkit-openvue without overriding components you already registered, so you do not need to exclude them from the auto import.
 
 That is all: `<FormKit type="formInputText" name="email" />`, `formOutputText`, `formRepeater`, `<FormKitDataEdit :columns="2" />` and the rest work in pages and components.
 
@@ -62,6 +62,7 @@ Configured under `formkitOpenVue` in `nuxt.config.ts`.
 | `inputs`       | `Record<string, string>`            | `{}`    | Your own inputs by type name: path of a module whose default export is the `createInput()` definition. |
 | `plugins`      | `string[]`                          | `[]`    | Your own FormKit plugins: paths of modules whose default export is the plugin function. |
 | `css`          | `boolean`                           | `true`  | Add the library, icon and multi-step stylesheets. |
+| `theme`        | `false \| { preset, darkModeSelector }` | `{ preset: 'aura', darkModeSelector: '.p-dark' }` | OpenVue theme handed to `@openvue/nuxt-module`. `false`: bring your own. |
 
 ## Custom inputs and plugins
 
@@ -88,7 +89,7 @@ The module adds `@sfxcode/formkit-openvue` to `build.transpile` (the library shi
 
 ## Requirements
 
-`@openvue/nuxt-module` must be in `modules` (the module warns when it is missing). Peer dependencies: `nuxt`, `vue`, `openvue` and `@openvue/nuxt-module`. FormKit's generated input ids are reset after every server render, so sequential renders get identical ids (the counter is process-wide: concurrent renders can interleave).
+Nuxt 4.1 or later (`moduleDependencies`). Peer dependencies: `nuxt`, `vue` and `openvue`. FormKit's generated input ids are reset after every server render, so sequential renders get identical ids (the counter is process-wide: concurrent renders can interleave).
 
 `@openvue/nuxt-module` pins `openvue` to an exact version (1.2.0): keep both in lockstep, e.g. with `pnpm.overrides` (`"openvue": "1.2.0"`), or two copies get installed.
 

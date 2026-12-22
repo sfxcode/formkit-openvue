@@ -23,32 +23,38 @@ import ToggleButton from 'openvue/togglebutton'
 import ToggleSwitch from 'openvue/toggleswitch'
 import TreeSelect from 'openvue/treeselect'
 
+// Names the app (or another module) already registered are left alone.
+function register(app: any, name: string, component: any) {
+  if (!app.component(name))
+    app.component(name, component)
+}
+
 export function useFormInputs() {
   function registerInputs(app: any) {
-    app.component('AutoComplete', AutoComplete)
-    app.component('Button', Button)
-    app.component('CascadeSelect', CascadeSelect)
-    app.component('Checkbox', Checkbox)
-    app.component('Chip', Chip)
-    app.component('ColorPicker', ColorPicker)
-    app.component('DatePicker', DatePicker)
-    app.component('InputMask', InputMask)
-    app.component('InputNumber', InputNumber)
-    app.component('InputOtp', InputOtp)
-    app.component('InputText', InputText)
-    app.component('Knob', Knob)
-    app.component('Listbox', Listbox)
-    app.component('MultiSelect', MultiSelect)
-    app.component('Password', Password)
-    app.component('RadioButton', RadioButton)
-    app.component('Rating', Rating)
-    app.component('Select', Select)
-    app.component('SelectButton', SelectButton)
-    app.component('Slider', Slider)
-    app.component('Textarea', Textarea)
-    app.component('ToggleButton', ToggleButton)
-    app.component('ToggleSwitch', ToggleSwitch)
-    app.component('TreeSelect', TreeSelect)
+    register(app, 'AutoComplete', AutoComplete)
+    register(app, 'Button', Button)
+    register(app, 'CascadeSelect', CascadeSelect)
+    register(app, 'Checkbox', Checkbox)
+    register(app, 'Chip', Chip)
+    register(app, 'ColorPicker', ColorPicker)
+    register(app, 'DatePicker', DatePicker)
+    register(app, 'InputMask', InputMask)
+    register(app, 'InputNumber', InputNumber)
+    register(app, 'InputOtp', InputOtp)
+    register(app, 'InputText', InputText)
+    register(app, 'Knob', Knob)
+    register(app, 'Listbox', Listbox)
+    register(app, 'MultiSelect', MultiSelect)
+    register(app, 'Password', Password)
+    register(app, 'RadioButton', RadioButton)
+    register(app, 'Rating', Rating)
+    register(app, 'Select', Select)
+    register(app, 'SelectButton', SelectButton)
+    register(app, 'Slider', Slider)
+    register(app, 'Textarea', Textarea)
+    register(app, 'ToggleButton', ToggleButton)
+    register(app, 'ToggleSwitch', ToggleSwitch)
+    register(app, 'TreeSelect', TreeSelect)
   }
   return { registerInputs }
 }

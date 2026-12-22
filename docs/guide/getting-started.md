@@ -98,11 +98,11 @@ export default defineNuxtConfig({
 
 ### Nuxt
 
-For Nuxt 4 use the module `@sfxcode/nuxt-openvue-formkit` (see `packages/nuxt` in the repository). With `@openvue/nuxt-module` it needs no `formkit.config.ts`:
+For Nuxt 4 use the module `@sfxcode/nuxt-openvue-formkit` (see `packages/nuxt` in the repository). It needs no `formkit.config.ts` and installs `@openvue/nuxt-module` and the Aura theme itself (Nuxt 4.1 or later; `theme` option, `theme: false` to bring your own):
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['@openvue/nuxt-module', '@sfxcode/nuxt-openvue-formkit'],
+  modules: ['@sfxcode/nuxt-openvue-formkit'],
 })
 ```
 

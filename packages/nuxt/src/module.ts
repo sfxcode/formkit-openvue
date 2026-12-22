@@ -73,15 +73,34 @@ export interface ModuleOptions {
    * @default true
    */
   css?: boolean
+  /**
+   * The OpenVue theme, handed to `@openvue/nuxt-module` (a dependency of this module, no need to list it in `modules`).
+   * `preset` is one of the `@openvue/themes` presets, `darkModeSelector` the CSS selector of the dark mode (`false` for none).
+   * Not applied when the app sets its own theme (`primevue.importTheme`, `primevue.options.theme` or `primevue.options.unstyled`).
+   * `false` leaves the theme to you entirely.
+   * @default { preset: 'aura', darkModeSelector: '.p-dark' }
+   */
+  theme?: false | { preset?: ThemePreset, darkModeSelector?: string | false }
 }
 
-interface ModuleNuxt { options: { rootDir: string, buildDir: string, formkitOpenVue?: ModuleOptions } }
+type ThemePreset = 'aura' | 'lara' | 'nora' | 'material' | 'nide'
+
+interface ModuleNuxt { options: { rootDir: string, buildDir: string, formkitOpenVue?: ModuleOptions, primevue?: any } }
+
+const themeFile = (buildDir: string) => join(buildDir, 'formkit-openvue', 'theme.mjs')
+
+function themeSource(presetPath: string, darkModeSelector: string | false | undefined) {
+  const options = darkModeSelector === false
+    ? '{}'
+    : `{ darkModeSelector: ${JSON.stringify(darkModeSelector ?? '.p-dark')} }`
+  return `import preset from ${JSON.stringify(presetPath)}\nexport default { preset, options: ${options} }\n`
+}
 
 const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   meta: {
     name: '@sfxcode/nuxt-openvue-formkit',
     configKey: 'formkitOpenVue',
-    compatibility: { nuxt: '>=4.0.0' },
+    compatibility: { nuxt: '>=4.1.0' },
   },
   defaults: {
     autoRegister: true,
@@ -93,6 +112,24 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
     inputs: {},
     plugins: [],
     css: true,
+    theme: { preset: 'aura', darkModeSelector: '.p-dark' },
+  },
+  // Only `defaults`, never `overrides`: whatever the app configures under `primevue` wins.
+  moduleDependencies(nuxt) {
+    const { options } = nuxt as unknown as ModuleNuxt
+    const primevue = options.primevue
+    const appTheme = primevue && (primevue.importTheme || primevue.options?.theme !== undefined || primevue.options?.unstyled)
+    const defaults = options.formkitOpenVue?.theme === false || appTheme
+      ? {}
+      : {
+          importTheme: {
+            as: 'FormKitOpenVueTheme',
+            from: themeFile(options.buildDir),
+          },
+        }
+    return {
+      '@openvue/nuxt-module': { version: '^1.2.0', defaults },
+    }
   },
   async setup(options, nuxt) {
     const resolver = createResolver(import.meta.url)
@@ -102,13 +139,6 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
       logger.error('`@formkit/nuxt` is installed next to @sfxcode/nuxt-openvue-formkit. This module installs FormKit itself (and registers FormKit and FormKitSchema): remove `@formkit/nuxt` from `modules`, the module is skipped.')
       return
     }
-
-    // Checked once all modules are installed, so the order in `modules` does not matter.
-    nuxt.hook('modules:done', () => {
-      // `nuxt-module-build prepare` loads this module on its own: nothing to warn about there
-      if (!nuxt.options._prepare && !hasNuxtModule('@openvue/nuxt-module', nuxt))
-        logger.warn('`@openvue/nuxt-module` is not installed: add it to `modules` (the OpenVue components, theme and the PrimeVue-style config the inputs render with come from it).')
-    })
 
     // Resolved from this module, whatever the consumer hoists.
     const resolveFromHere = (name: string) => fileURLToPath(import.meta.resolve(name))
@@ -129,6 +159,20 @@ const formKitOpenVueModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleO
         `${SELF} > @formkit/addons`,
         `${SELF} > @formkit/vue > @formkit/inputs`,
       ],
+    }
+
+    if (options.theme !== false) {
+      const preset = options.theme?.preset ?? 'aura'
+      const presetPath = fileURLToPath(import.meta.resolve(`@openvue/themes/${preset}`))
+      const file = themeFile((nuxt as unknown as ModuleNuxt).options.buildDir)
+      const write = () => {
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, themeSource(presetPath, options.theme?.darkModeSelector))
+      }
+      write()
+      nuxt.hook('modules:done', write)
+      nuxt.hook('build:before', write)
+      nuxt.hook('app:templates', write)
     }
 
     let knownLocales: string[] = []
