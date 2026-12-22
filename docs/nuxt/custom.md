@@ -3,10 +3,12 @@
 Functions cannot live in `nuxt.config.ts`, so inputs and plugins are paths (aliases like `~` work):
 
 ```ts
-formkitOpenVue: {
-  inputs: { counter: '~/formkit/counter' },   // export default createInput(...)
-  plugins: ['~/formkit/trimPlugin'],          // export default (node) => { ... }
-}
+export default defineNuxtConfig({
+  formkitOpenVue: {
+    inputs: { counter: '~/formkit/counter' }, // export default createInput(...)
+    plugins: ['~/formkit/trimPlugin'], // export default (node) => { ... }
+  },
+})
 ```
 
 ## formkit.config.ts

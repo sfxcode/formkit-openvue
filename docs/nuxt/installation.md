@@ -32,10 +32,12 @@ That is all: `<FormKit type="formInputText" name="email" />`, `formOutputText`, 
 The Aura theme (dark mode selector `.p-dark`) is applied by default. Pick another preset or selector with the `theme` option, or set `theme: false` to configure the theme yourself:
 
 ```ts
-formkitOpenVue: {
-  // aura | lara | nora | material | nide; darkModeSelector: false for none
-  theme: { preset: 'lara', darkModeSelector: '.my-dark' },
-}
+export default defineNuxtConfig({
+  formkitOpenVue: {
+    // aura | lara | nora | material | nide; darkModeSelector: false for none
+    theme: { preset: 'lara', darkModeSelector: '.my-dark' },
+  },
+})
 ```
 
 The module only passes defaults to `@openvue/nuxt-module`: whatever you set under `primevue` wins. If the app sets its own theme (`primevue.importTheme`, `primevue.options.theme` or `primevue.options.unstyled`), the default theme is not applied. `primevue: false` disables OpenVue's own config.
