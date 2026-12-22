@@ -7,16 +7,14 @@ function trim(value: unknown) {
 }
 
 // A custom FormKit plugin, registered through the `plugins` module option.
-// - values the node is created with (the form data) are trimmed right away
-// - what the user types is trimmed when the field loses focus: trimming on every keystroke would not
-//   change the model for a leading space, so the field would keep showing the spaces it removed
+// - the model is trimmed on every input (and for the value the node is created with), so previews show the clean value
+// - the typed text is cleaned when the field loses focus: a trimmed leading space leaves the model unchanged,
+//   so the DOM input has to be synced by hand
 export default function trimPlugin(node: FormKitNode) {
   if (node.props.type !== 'formInputText')
     return
 
-  node.hook.input((value, next) => next(node.isCreated
-    ? value
-    : trim(value)))
+  node.hook.input((value, next) => next(trim(value)))
 
   node.on('created', () => {
     const handlers = node.context?.handlers
@@ -24,9 +22,9 @@ export default function trimPlugin(node: FormKitNode) {
     if (!handlers)
       return
     handlers.blur = (event?: Event) => {
-      const value = node.value
-      if (typeof value === 'string' && value !== value.trim())
-        node.input(value.trim())
+      const target = event?.target
+      if (target instanceof HTMLInputElement && typeof node.value === 'string' && target.value !== node.value)
+        target.value = node.value
       return blur?.(event as Event)
     }
   })

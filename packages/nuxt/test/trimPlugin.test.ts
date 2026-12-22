@@ -1,9 +1,11 @@
+// @vitest-environment happy-dom
 import { createNode } from '@formkit/core'
 import { describe, expect, it, vi } from 'vitest'
 import trimPlugin from '../playground/app/formkit/trimPlugin'
 
-// stands in for the Vue bindings, which give the node a context with the DOM handlers when it is created
 const originalBlur = vi.fn()
+
+// stands in for the Vue bindings, which give the node a context with the DOM handlers when it is created
 function fakeBindings(node: any) {
   node.on('created', () => {
     node.context = {
@@ -28,20 +30,20 @@ describe('trimPlugin', () => {
     expect(makeNode('  Ada  ').value).toBe('Ada')
   })
 
-  it('keeps what the user types until the field loses focus, then trims model and field', async () => {
+  it('trims what the user types in the model', async () => {
     const node = makeNode('Ada')
     await node.input('  Lovelace ')
-    expect(node.value).toBe('  Lovelace ')
-    await node.context.handlers.blur(new Event('blur'))
-    await new Promise(resolve => setTimeout(resolve, 30))
     expect(node.value).toBe('Lovelace')
   })
 
-  it('still calls the original blur handler', async () => {
+  it('syncs the DOM input with the trimmed model on blur and calls the original handler', async () => {
+    const node = makeNode('Ada')
     originalBlur.mockClear()
-    const node = makeNode('x')
-    const event = new Event('blur')
+    const input = document.createElement('input')
+    input.value = '  Ada '
+    const event = { target: input } as unknown as Event
     await node.context.handlers.blur(event)
+    expect(input.value).toBe('Ada')
     expect(originalBlur).toHaveBeenCalledWith(event)
   })
 
