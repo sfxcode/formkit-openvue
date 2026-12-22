@@ -19,40 +19,29 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
+      "default": "./dist/index.js"
     },
     "./components": {
       "types": "./dist/components/index.d.ts",
-      "import": "./dist/components/index.mjs",
-      "require": "./dist/components/index.js"
+      "default": "./dist/components/index.js"
     },
     "./composables": {
       "types": "./dist/composables/index.d.ts",
-      "import": "./dist/composables/index.mjs",
-      "require": "./dist/composables/index.js"
+      "default": "./dist/composables/index.js"
     },
     "./definitions": {
       "types": "./dist/definitions/index.d.ts",
-      "import": "./dist/definitions/index.mjs",
-      "require": "./dist/definitions/index.js"
+      "default": "./dist/definitions/index.js"
     },
     "./plugins": {
       "types": "./dist/plugins/index.d.ts",
-      "import": "./dist/plugins/index.mjs",
-      "require": "./dist/plugins/index.js"
+      "default": "./dist/plugins/index.js"
     },
-    "./dist/sass/formkit-openvue.scss": {
-      "import": "./dist/sass/formkit-openvue.scss",
-      "require": "./dist/sass/formkit-openvue.scss"
-    },
-    "./dist/style.css": {
-      "import": "./dist/style.css",
-      "require": "./dist/style.css"
-    }
+    "./dist/sass/formkit-openvue.scss": "./dist/sass/formkit-openvue.scss",
+    "./dist/style.css": "./dist/style.css"
   },
   "main": "./dist/index.js",
-  "module": "./dist/index.mjs",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "typesVersions": {
     "*": {
@@ -65,8 +54,6 @@
     }
   },
   "files": [
-    "*.css",
-    "*.scss",
     "components.d.ts",
     "dist"
   ],

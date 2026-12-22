@@ -63,6 +63,23 @@ import config from './formkit.config'
 app.use(plugin, defaultConfig(config))
 ```
 
+### SSR, Vitest and webpack
+
+The package is ESM-only and ships its components as `.vue` source files, so a bundler has to compile them. Vite client builds, webpack 5 with `vue-loader` and Rspack work out of the box. If Node loads the package directly instead of a bundler (server-side rendering, Vitest), tell the tool to process it:
+
+```ts
+// vite.config.ts (SSR)
+export default defineConfig({ ssr: { noExternal: ['@sfxcode/formkit-openvue'] } })
+
+// vitest.config.ts
+export default defineConfig({ test: { server: { deps: { inline: ['@sfxcode/formkit-openvue'] } } } })
+
+// nuxt.config.ts
+export default defineNuxtConfig({ build: { transpile: ['@sfxcode/formkit-openvue'] } })
+```
+
+`require()` is not supported.
+
 ### Diagnostics
 
 In development, `FormKitOpenVue` prints a single `console.warn` (prefixed `[formkit-openvue]`, once per message) for failures that would otherwise be silent: an input `type` that is not registered (typo, or missing `FormKitOpenVue` / `inputs`) an unknown option passed to `FormKitOpenVue`, and `rules`, `messages`, `locales`, `inputs`, `plugins`, `icons` or `theme` nested inside `config`, where they do nothing. Nothing is emitted in production builds. Disable with `app.use(FormKitOpenVue, { diagnostics: false })`.
