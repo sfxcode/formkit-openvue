@@ -6,6 +6,7 @@ import FormCascadeSelect from '../components/FormCascadeSelect.vue'
 import FormCheckbox from '../components/FormCheckbox.vue'
 import FormColorPicker from '../components/FormColorPicker.vue'
 import FormDatePicker from '../components/FormDatePicker.vue'
+import FormFileUpload from '../components/FormFileUpload.vue'
 import FormInputMask from '../components/FormInputMask.vue'
 import FormInputNumber from '../components/FormInputNumber.vue'
 import FormInputOtp from '../components/FormInputOtp.vue'
@@ -158,6 +159,21 @@ export const formToggleSwitchDefinition: FormKitTypeDefinition = createInput(For
     'unstyled',
     'prefix',
     'suffix',
+  ],
+  family: 'FormInput',
+})
+
+export const formFileUploadDefinition: FormKitTypeDefinition = createInput(FormFileUpload, {
+  props: [
+    'multiple',
+    'accept',
+    'mode',
+    'chooseLabel',
+    'upload',
+    'uploadDone',
+    'pt',
+    'ptOptions',
+    'unstyled',
   ],
   family: 'FormInput',
 })

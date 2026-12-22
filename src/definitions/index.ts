@@ -4,6 +4,7 @@ import {
   formCheckboxDefinition,
   formColorPickerDefinition,
   formDatePickerDefinition,
+  formFileUploadDefinition,
   formInputMaskDefinition,
   formInputNumberDefinition,
   formInputOtpDefinition,
@@ -27,6 +28,7 @@ import {
   formOutputBooleanDefinition,
   formOutputDateDefinition,
   formOutputDurationDefinition,
+  formOutputEditorDefinition,
   formOutputLinkDefinition,
   formOutputListDefinition,
   formOutputNumberDefinition,
@@ -59,6 +61,7 @@ export const formInputs = {
   formCascadeSelect: formCascadeSelectDefinition,
   formTreeSelect: formTreeSelectDefinition,
   formInputOtp: formInputOtpDefinition,
+  formFileUpload: formFileUploadDefinition,
   formRepeater: formRepeaterDefinition,
 }
 
@@ -70,5 +73,6 @@ export const formOutputs = {
   formOutputDate: formOutputDateDefinition,
   formOutputBoolean: formOutputBooleanDefinition,
   formOutputDuration: formOutputDurationDefinition,
+  formOutputEditor: formOutputEditorDefinition,
   formOutputList: formOutputListDefinition,
 }

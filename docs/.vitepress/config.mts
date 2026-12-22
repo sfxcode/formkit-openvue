@@ -163,6 +163,7 @@ function sidebarComponent() {
         { text: 'FormOutputBoolean', link: '/component/FormOutputBoolean' },
         { text: 'FormOutputDate', link: '/component/FormOutputDate' },
         { text: 'FormOutputDuration', link: '/component/FormOutputDuration' },
+        { text: 'FormOutputEditor', link: '/component/FormOutputEditor' },
         { text: 'FormOutputLink', link: '/component/FormOutputLink' },
         { text: 'FormOutputList', link: '/component/FormOutputList' },
         { text: 'FormOutputNumber', link: '/component/FormOutputNumber' },

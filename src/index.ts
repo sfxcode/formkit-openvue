@@ -5,6 +5,7 @@ import type {
   CheckboxSlots,
   ColorPickerSlots,
   DatePickerSlots,
+  FileUploadSlots,
   InputMaskSlots,
   InputNumberSlots,
   InputOtpSlots,
@@ -29,6 +30,7 @@ import type { MultiSelectProps } from 'openvue/multiselect'
 import type { SelectProps } from 'openvue/select'
 import type { SelectButtonProps } from 'openvue/selectbutton'
 import type { TreeSelectProps } from 'openvue/treeselect'
+import type { FileUploader } from './utils'
 import { FormKitDataEdit, FormKitDataView } from './components'
 import { useFormInputs, useFormKitRepeater, useFormKitSchema, useInputEditor, useInputEditorSchema } from './composables'
 import { formInputs, formOutputs } from './definitions'
@@ -49,6 +51,8 @@ export {
 }
 
 export type { FormKitOpenVueOptions } from './plugins'
+export { createXhrUploader, fileRuleMessages, fileRules, formatFileSize, parseFileSize } from './utils'
+export type { FileUploadContext, FileUploader, XhrUploaderOptions } from './utils'
 
 /**
  * Keeps all slots from 1st argument, add any slots from 2nd type which do not collide with the 1st's names.
@@ -129,6 +133,11 @@ declare module '@formkit/inputs' {
     formInputOtp: {
       type: 'formInputOtp'
     }
+    formFileUpload: {
+      type: 'formFileUpload'
+      upload?: FileUploader
+      uploadDone?: (file: File, result: unknown) => void
+    }
     formOutputText: {
       type: 'formOutputText'
     }
@@ -153,6 +162,12 @@ declare module '@formkit/inputs' {
     formOutputList: {
       type: 'formOutputList'
     }
+    formOutputEditor: {
+      type: 'formOutputEditor'
+      contentType?: 'html' | 'markdown' | 'json'
+      sanitizeOptions?: Record<string, unknown>
+      jsonIndent?: number
+    }
   }
 
   interface FormKitInputSlots<Props extends FormKitInputs<Props>> {
@@ -164,6 +179,7 @@ declare module '@formkit/inputs' {
     formInputMask: MergeSlots<FormKitBaseSlots<Props>, InputMaskSlots>
     formInputNumber: MergeSlots<FormKitBaseSlots<Props>, InputNumberSlots>
     formInputOtp: MergeSlots<FormKitBaseSlots<Props>, InputOtpSlots>
+    formFileUpload: MergeSlots<FormKitBaseSlots<Props>, FileUploadSlots>
     formInputText: MergeSlots<FormKitBaseSlots<Props>, InputTextSlots>
     formKnob: MergeSlots<FormKitBaseSlots<Props>, KnobSlots>
     formListbox: MergeSlots<FormKitBaseSlots<Props>, ListboxSlots>
@@ -171,6 +187,7 @@ declare module '@formkit/inputs' {
     formOutputBoolean: FormKitBaseSlots<Props>
     formOutputDate: FormKitBaseSlots<Props>
     formOutputDuration: FormKitBaseSlots<Props>
+    formOutputEditor: FormKitBaseSlots<Props>
     formOutputLink: FormKitBaseSlots<Props>
     formOutputList: FormKitBaseSlots<Props>
     formOutputNumber: FormKitBaseSlots<Props>

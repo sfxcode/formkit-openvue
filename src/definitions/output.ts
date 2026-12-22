@@ -3,6 +3,7 @@ import { createInput } from '@formkit/vue'
 import FormOutputBoolean from '../components/FormOutputBoolean.vue'
 import FormOutputDate from '../components/FormOutputDate.vue'
 import FormOutputDuration from '../components/FormOutputDuration.vue'
+import FormOutputEditor from '../components/FormOutputEditor.vue'
 import FormOutputLink from '../components/FormOutputLink.vue'
 import FormOutputList from '../components/FormOutputList.vue'
 import FormOutputNumber from '../components/FormOutputNumber.vue'
@@ -141,5 +142,10 @@ export const formOutputListDefinition: FormKitTypeDefinition = createInput(FormO
     'optionValue',
     'convertValue',
   ],
+  family: 'FormOutput',
+})
+
+export const formOutputEditorDefinition: FormKitTypeDefinition = createInput(FormOutputEditor, {
+  props: ['contentType', 'sanitizeOptions', 'jsonIndent'],
   family: 'FormOutput',
 })

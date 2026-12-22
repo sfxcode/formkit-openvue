@@ -1,5 +1,6 @@
 import { getNode } from '@formkit/core'
 import { FormKit } from '@formkit/vue'
+import OpenVue from 'openvue/config'
 import { describe, expect, it } from 'vitest'
 import { createApp, defineComponent, h, nextTick } from 'vue'
 import { createI18n } from 'vue-i18n'
@@ -74,6 +75,7 @@ describe('formKitOpenVue plugin', () => {
         extra: { type: 'input', schema: [] } as never,
       },
     })
+    app.use(OpenVue)
     app.use(createI18n({
       legacy: false,
       locale: 'en',
